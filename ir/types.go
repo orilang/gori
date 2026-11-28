@@ -162,3 +162,20 @@ type FieldGet struct {
 	X        string
 	Selector string
 }
+
+type InterfaceDecl struct {
+	Name    string
+	Embeds  []string
+	Methods []InterfaceMethod
+}
+
+type InterfaceMethod struct {
+	Name    string
+	Params  []Param
+	Results []Param
+}
+
+type ImplementsDecl struct {
+	Implements string
+	Interface  string
+}

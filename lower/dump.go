@@ -141,6 +141,16 @@ func (d *dumper) node(indent int, n any) {
 	case *ir.FieldGet:
 		d.line(indent, fmt.Sprintf("%s = field_get %s, %s", t.Result, t.X, t.Selector))
 
+	case *ir.InterfaceDecl:
+		d.line(indent, fmt.Sprintf("type %s interface {", t.Name))
+		for _, m := range t.Methods {
+			d.line(indent+2, d.funcDecl(false, nil, m.Name, m.Params, m.Results))
+		}
+		d.line(indent, "}\n")
+
+	case *ir.ImplementsDecl:
+		d.line(indent, fmt.Sprintf("%s implements %s\n", t.Implements, t.Interface))
+
 	default:
 		if n == nil {
 			d.line(indent, "(nil intermediate representation)")

@@ -4953,4 +4953,82 @@ entry:
 			assert.Equal(t, tc.expected, dump(lir), i)
 		}
 	})
+
+	t.Run("x8", func(t *testing.T) {
+		tests := []struct {
+			data     string
+			expected string
+		}{
+			{
+				data: `package main
+type test interface {
+  foo() string
+}
+func f(u test) string {
+  return u.foo()
+}`,
+				expected: `type test interface {
+  foo() -> string
+}
+
+func f(u:test) -> string
+entry:
+    t0 = call_method u, foo()
+    return t0
+
+`,
+			},
+			{
+				data: `package main
+type A interface {
+  X() (i int)
+}
+
+type XA struct{x int}
+XA implements A
+
+func (x XA) X() int {
+  return int(0)
+}`,
+				expected: `type A interface {
+  X() -> (i:int)
+}
+
+type XA struct {
+  x int
+}
+
+XA implements A
+
+func (x:XA) X() -> int
+entry:
+    t0 = const_int 0
+    return t0
+
+`,
+			},
+		}
+
+		for i, tc := range tests {
+			lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+			require.NoError(t, err)
+			parser := parser.New(lex.FetchTokensFromString(tc.data))
+			pr := parser.ParseFile()
+			require.Equal(t, 0, len(parser.Errors))
+			check := semantic.NewChecker()
+
+			spr, diagnostics := check.Check(pr)
+			require.Equal(t, false, diagnostics.HasErrors())
+			var l *Lower
+			if i == 0 {
+				l = NewLower(true)
+			} else {
+				l = NewLower(false)
+			}
+			lir, ldiagnostics := l.Lower(spr)
+			require.Equal(t, false, ldiagnostics.HasErrors())
+
+			assert.Equal(t, tc.expected, dump(lir), i)
+		}
+	})
 }

@@ -84,6 +84,30 @@ func (l *Lower) decl(decl semantic.Decl, isGlobalType bool) {
 			l.instructions = append(l.instructions, sd)
 		}
 
+	case *semantic.InterfaceDecl:
+		it := &ir.InterfaceDecl{Name: t.Name}
+		for _, m := range t.Methods {
+			var pr, rs []ir.Param
+			for _, p := range m.Params {
+				pr = append(pr, ir.Param{Name: p.Name, Type: p.RawType})
+			}
+			for _, p := range m.Results {
+				rs = append(rs, ir.Param{Name: p.Name, Type: p.RawType})
+			}
+			it.Methods = append(it.Methods, ir.InterfaceMethod{
+				Name:    m.Name,
+				Params:  pr,
+				Results: rs,
+			})
+		}
+		l.types = append(l.types, it)
+
+	case *semantic.ImplementsDecl:
+		l.types = append(l.types, &ir.ImplementsDecl{
+			Implements: t.Implements,
+			Interface:  t.RawType,
+		})
+
 	default:
 		l.errors = append(l.errors, Diagnostic{Err: fmt.Errorf("unsupported declaration %T", t)})
 	}

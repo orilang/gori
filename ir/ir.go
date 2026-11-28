@@ -22,3 +22,5 @@ func (*IterValue) instrNode()       {}
 func (*DefinedTypeDecl) instrNode() {}
 func (*StructDecl) instrNode()      {}
 func (*FieldGet) instrNode()        {}
+func (*InterfaceDecl) instrNode()   {}
+func (*ImplementsDecl) instrNode()  {}
