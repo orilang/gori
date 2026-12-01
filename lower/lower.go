@@ -1108,13 +1108,13 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 	case *semantic.ConversionExpr:
 		value := l.lower(expr.Value, inputConfig{})
 		t := fmt.Sprintf("t%d", l.tIndex)
+		l.tIndex++
 		l.instructions = append(l.instructions, &ir.Const{
 			Result: t,
 			Type:   expr.To.String(),
 			Value:  singleValue(value.values),
 		})
 
-		l.tIndex++
 		data.values = append(data.values, ir.Value(t))
 		kind, typ, ukind := l.exprTypeKind(expr.To)
 		data.exprKind = kind
