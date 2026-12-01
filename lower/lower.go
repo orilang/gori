@@ -1151,13 +1151,19 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 
 	case *semantic.UnaryExpr:
 		ex := l.lower(expr.Right, inputConfig{})
+		value := singleValue(ex.values)
+		if ex.isSelectorExpr {
+			selx := l.selectorExpr(false, ex.selectors, nil)
+			value = string(selx)
+		}
+
 		t := fmt.Sprintf("t%d", l.tIndex)
+		l.tIndex++
 		l.instructions = append(l.instructions, &ir.Unary{
 			Result:   t,
 			Operator: token.UnaryOpString(expr.Operator),
-			Value:    singleValue(ex.values),
+			Value:    value,
 		})
-		l.tIndex++
 		data.values = append(data.values, ir.Value(t))
 		kind, typ, ukind := l.exprTypeKind(expr.Type)
 		data.exprKind = kind
