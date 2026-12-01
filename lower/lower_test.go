@@ -5007,6 +5007,36 @@ entry:
 
 `,
 			},
+			{
+				data: `package main
+type A interface {
+  X() (i int)
+}
+
+type XA struct{x int}
+XA implements A
+
+func (a XA) X() int {
+  return - a.x
+}`,
+				expected: `type A interface {
+  X() -> (i:int)
+}
+
+type XA struct {
+  x int
+}
+
+XA implements A
+
+func (a:XA) X() -> int
+entry:
+    t0 = field_get a, x
+    t1 = -t0
+    return t1
+
+`,
+			},
 		}
 
 		for i, tc := range tests {
