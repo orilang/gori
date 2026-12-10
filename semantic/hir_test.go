@@ -3236,4 +3236,98 @@ func (x XA) X() int {
 		require.Equal(t, TInt, lit.Type)
 		require.Equal(t, "0", lit.Value)
 	})
+
+	t.Run("x40", func(t *testing.T) {
+		data := `package main
+
+type User struct {
+	age int
+}
+
+func f(u User) int {
+  u.age = int(1)
+	return u.age
+}
+`
+
+		lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+		require.NoError(t, err)
+		parser := parser.New(lex.FetchTokensFromString(data))
+		pr := parser.ParseFile()
+		require.Equal(t, 0, len(parser.Errors))
+		check := NewChecker()
+
+		program, diagnostics := check.Check(pr)
+		require.Equal(t, 0, len(diagnostics))
+		require.Equal(t, 1, len(program.Files))
+
+		pf := program.Files[0]
+		require.Equal(t, 2, len(pf.Decls))
+
+		str1, ok := pf.Decls[0].(*StructDecl)
+		require.Equal(t, true, ok)
+		require.Equal(t, "User", str1.Name)
+		require.Equal(t, 1, len(str1.Fields))
+
+		require.Equal(t, "age", str1.Fields[0].Name)
+		require.Equal(t, TInt, str1.Fields[0].Type)
+
+		fn1, ok := pf.Decls[1].(*FuncDecl)
+		require.Equal(t, true, ok)
+		require.Equal(t, "f", fn1.Name)
+		require.NotNil(t, fn1.Symbol)
+		require.Equal(t, SymFunc, fn1.Symbol.Kind)
+		require.Equal(t, 1, len(fn1.Params))
+
+		require.Equal(t, "u", fn1.Params[0].Name)
+		fstr1, ok := fn1.Params[0].Type.(*NamedType)
+		require.Equal(t, true, ok)
+		require.Equal(t, "User", fstr1.Name)
+
+		ustr1, ok := fstr1.UnderlyingType.(*StructType)
+		require.Equal(t, true, ok)
+		require.Equal(t, 1, len(ustr1.Fields))
+		require.Equal(t, "age", ustr1.Fields[0].Name)
+		require.Equal(t, TInt, ustr1.Fields[0].Type)
+
+		require.Equal(t, 1, len(fn1.Results))
+		require.NotNil(t, fn1.Body)
+		require.Equal(t, 2, len(fn1.Body.Stmts))
+
+		as1, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		require.Equal(t, true, ok)
+		require.Equal(t, 1, len(as1.Left))
+
+		sel1, ok := as1.Left[0].(*SelectorExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, false, sel1.IsMethod)
+
+		selx1, ok := sel1.X.(*IdentExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, "u", selx1.Value)
+		require.Equal(t, fn1.Params[0].Type, selx1.Type)
+		require.Equal(t, "age", sel1.Selector)
+
+		require.Equal(t, 1, len(as1.Right))
+		ce1, ok := as1.Right[0].(*ConversionExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, TInt, ce1.To)
+		lit, ok := ce1.Value.(*IntLitExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, TInt, lit.Type)
+		require.Equal(t, "1", lit.Value)
+
+		rt, ok := fn1.Body.Stmts[1].(*ReturnStmt)
+		require.Equal(t, true, ok)
+		require.Equal(t, 1, len(rt.Values))
+
+		rsel1, ok := rt.Values[0].(*SelectorExpr)
+		require.Equal(t, true, ok)
+
+		rselx1, ok := rsel1.X.(*IdentExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, "u", rselx1.Value)
+		require.Equal(t, fn1.Params[0].Type, selx1.Type)
+		require.Equal(t, "age", sel1.Selector)
+	})
 }
