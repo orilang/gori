@@ -30,12 +30,13 @@ type Stmt interface {
 }
 
 type ResolvedSymbol struct {
-	Name         string
-	Kind         SymbolKind
-	Type         Type
-	IsBlank      bool
-	FromFunc     bool
-	IsMultiValue bool
+	Name                    string
+	Kind                    SymbolKind
+	Type                    Type
+	IsBlank                 bool
+	FromFunc                bool
+	IsMultiValue            bool
+	IsStructFieldAssignment bool
 }
 
 type ConstDecl struct {

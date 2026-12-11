@@ -3298,6 +3298,12 @@ func f(u User) int {
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(as1.Left))
 
+		require.Equal(t, 1, len(as1.Symbol))
+		require.Equal(t, false, as1.Symbol[0].FromFunc)
+		require.Equal(t, false, as1.Symbol[0].IsBlank)
+		require.Equal(t, false, as1.Symbol[0].IsMultiValue)
+		require.Equal(t, true, as1.Symbol[0].IsStructFieldAssignment)
+
 		sel1, ok := as1.Left[0].(*SelectorExpr)
 		require.Equal(t, true, ok)
 		require.Equal(t, false, sel1.IsMethod)
