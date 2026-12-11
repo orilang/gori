@@ -260,3 +260,9 @@ type structHasDefaults struct {
 	notSupplied []ast.StructFieldExpr
 	hasErrors   bool
 }
+
+type resolvedSymbolConfig struct {
+	fromFunc                bool
+	isMultiValue            bool
+	isStructFieldAssignment bool
+}

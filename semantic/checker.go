@@ -321,7 +321,7 @@ func (c *Checker) resolveTypeDecls() {
 			typ := c.resolveType(d.Type)
 			t.UnderlyingType = typ
 
-			x := &DefinedTypeDecl{Name: name, Symbol: resolvedSymbol(sym, false, false), Type: typ, RawType: d.RawType}
+			x := &DefinedTypeDecl{Name: name, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{}), Type: typ, RawType: d.RawType}
 			c.program.Files[c.programFileIndex].Decls = append(c.program.Files[c.programFileIndex].Decls, x)
 
 		case *ast.StructDecl:
@@ -330,7 +330,7 @@ func (c *Checker) resolveTypeDecls() {
 			st := t.UnderlyingType.(*StructType)
 			st.Fields = fields
 
-			x := &StructDecl{Name: name, Symbol: resolvedSymbol(sym, false, false)}
+			x := &StructDecl{Name: name, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{})}
 			for _, f := range fields {
 				x.Fields = append(x.Fields, FieldDecl{Name: f.Name, Type: f.Type, RawType: f.RawType, DefaultRawType: f.DefaultRawType})
 			}
@@ -342,7 +342,7 @@ func (c *Checker) resolveTypeDecls() {
 			it := t.UnderlyingType.(*InterfaceType)
 			it.Methods = methods
 
-			x := &InterfaceDecl{Name: name, Symbol: resolvedSymbol(sym, false, false)}
+			x := &InterfaceDecl{Name: name, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{})}
 			for _, m := range methods {
 				im := InterfaceMethod{Name: m.Name}
 				if m.FuncType != nil {
@@ -359,7 +359,7 @@ func (c *Checker) resolveTypeDecls() {
 			et := t.UnderlyingType.(*EnumType)
 			et.Variants = variants
 
-			x := &EnumDecl{Name: name, Symbol: resolvedSymbol(sym, false, false)}
+			x := &EnumDecl{Name: name, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{})}
 			for _, v := range variants {
 				x.Variants = append(x.Variants, v)
 			}
@@ -371,7 +371,7 @@ func (c *Checker) resolveTypeDecls() {
 			st := t.UnderlyingType.(*SumType)
 			st.Variants = variants
 
-			x := &SumDecl{Name: name, Symbol: resolvedSymbol(sym, false, false)}
+			x := &SumDecl{Name: name, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{})}
 			for _, v := range variants {
 				x.Variants = append(x.Variants, v)
 			}
@@ -599,7 +599,7 @@ func (c *Checker) resolveStructTypeDefaultValues() {
 								if styp, sok, index := lookupStructField(st, field.Name.Value); sok {
 									if _, expr := c.resolveStructTypeDefaultValue(styp, field); expr != nil {
 										for _, pgr := range c.program.Files[c.programFileIndex].Decls {
-											if sd, ok := pgr.(*StructDecl); ok && sd.Name == name && sd.Symbol == resolvedSymbol(sym, false, false) {
+											if sd, ok := pgr.(*StructDecl); ok && sd.Name == name && sd.Symbol == resolvedSymbol(sym, resolvedSymbolConfig{}) {
 												sd.Fields[index].Default = expr
 												sd.Fields[index].DefaultRawType = field.DefaultRawType
 											}
@@ -821,7 +821,7 @@ func (c *Checker) checkConstDecl(decl *ast.ConstDecl) {
 	sym.Type = targetType
 	sym.Decl = decl
 
-	c.program.Files[c.programFileIndex].Decls = append(c.program.Files[c.programFileIndex].Decls, &ConstDecl{Name: sym.Name, Symbol: resolvedSymbol(sym, false, false), Init: expr})
+	c.program.Files[c.programFileIndex].Decls = append(c.program.Files[c.programFileIndex].Decls, &ConstDecl{Name: sym.Name, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{}), Init: expr})
 }
 
 // checkExpr returns the type of the expression.
@@ -866,7 +866,7 @@ func (c *Checker) checkExpr(expr ast.Expr, config exprConfig) (Type, Expr) {
 			return TInvalid, nil
 		}
 
-		return sym.Type, &IdentExpr{Type: sym.Type, Symbol: resolvedSymbol(sym, false, false), Value: t.Name.Value}
+		return sym.Type, &IdentExpr{Type: sym.Type, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{}), Value: t.Name.Value}
 
 	case *ast.UnaryExpr:
 		right, ex := c.checkExprInCurrentMode(t.Right, exprConfig{})
@@ -1240,7 +1240,7 @@ func (c *Checker) checkFuncBody(fn *ast.FuncDecl) {
 
 	fd := &FuncDecl{
 		Name:    sym.Name,
-		Symbol:  resolvedSymbol(sym, true, len(fnType.FuncType.Results) > 1),
+		Symbol:  resolvedSymbol(sym, resolvedSymbolConfig{fromFunc: true, isMultiValue: len(fnType.FuncType.Results) > 1}),
 		Params:  fnType.FuncType.Params,
 		Results: fnType.FuncType.Results,
 	}
@@ -1338,14 +1338,14 @@ func (c *Checker) checkMethodBody(fn *ast.FuncDecl) {
 
 	rcv := &Receiver{
 		Name:    fn.Receiver.Name.Value,
-		Symbol:  resolvedSymbol(symr, true, len(method.FuncType.Results) > 1),
+		Symbol:  resolvedSymbol(symr, resolvedSymbolConfig{fromFunc: true, isMultiValue: len(method.FuncType.Results) > 1}),
 		Type:    recvType,
 		RawType: fn.Receiver.RawType,
 	}
 
 	fd := &FuncDecl{
 		Name:     fn.Name.Value,
-		Symbol:   resolvedSymbol(c.pkgScope.Lookup(fn.Name.Value), true, len(method.FuncType.Results) > 1),
+		Symbol:   resolvedSymbol(c.pkgScope.Lookup(fn.Name.Value), resolvedSymbolConfig{fromFunc: true, isMultiValue: len(method.FuncType.Results) > 1}),
 		Receiver: rcv,
 		Params:   method.FuncType.Params,
 		Results:  method.FuncType.Results,
@@ -1559,7 +1559,7 @@ func (c *Checker) checkScopeConstDecl(decl *ast.ConstDecl) Decl {
 	}
 
 	sym := c.scope.Lookup(decl.Name.Value)
-	return &ConstDecl{Name: sym.Name, Symbol: resolvedSymbol(sym, false, false), Init: expr}
+	return &ConstDecl{Name: sym.Name, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{}), Init: expr}
 }
 
 // checkScopeVarDecl validates constant targetType and valueType.
@@ -1584,7 +1584,7 @@ func (c *Checker) checkScopeVarDecl(decl *ast.VarDecl) Decl {
 	}
 
 	sym := c.scope.Lookup(decl.Name.Value)
-	return &VarDecl{Name: sym.Name, Symbol: resolvedSymbol(sym, false, false), Init: expr}
+	return &VarDecl{Name: sym.Name, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{}), Init: expr}
 }
 
 // checkAssignableExpr returns valid assignable expression.
@@ -1706,7 +1706,10 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 						}
 						stmt.Left = append(stmt.Left, targetExpr)
 					}
-					stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, isValidCall, isMultiValueCall))
+					stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, resolvedSymbolConfig{
+						fromFunc:     isValidCall,
+						isMultiValue: isMultiValueCall,
+					}))
 				}
 
 				stmt.Right = append(stmt.Right, valueExpr)
@@ -1728,6 +1731,7 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 			}
 
 			for k, left := range decl.Left {
+				var isStructFieldAssignment bool
 				name, found := exprName(left)
 				if !found {
 					c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("cannot assign values to %q at %d:%d-%d", name, left.Start().Line, left.Start().Column, left.End().Column)})
@@ -1782,6 +1786,11 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 						return nil, nil
 					}
 
+					underlying := UnwrapNamed(sym.Type)
+					if _, ok := underlying.(*StructType); ok {
+						isStructFieldAssignment = true
+					}
+
 					if c.currentFunc != nil && decl.Operator.Kind == token.Assign {
 						for _, v := range c.currentFunc.Results {
 							if v.Name != "" && v.Name == name {
@@ -1791,7 +1800,7 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 					}
 					stmt.Left = append(stmt.Left, targetExpr)
 				}
-				stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, false, false))
+				stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, resolvedSymbolConfig{isStructFieldAssignment: isStructFieldAssignment}))
 			}
 		} else {
 			if len(decl.Left) != len(decl.Right) {
@@ -1799,6 +1808,7 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 				return nil, nil
 			}
 
+			var isStructFieldAssignment bool
 			name, found := exprName(decl.Left[index])
 			if !found {
 				c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("cannot assign values to %q at %d:%d-%d", name, decl.Left[index].Start().Line, decl.Left[index].Start().Column, decl.Left[index].End().Column)})
@@ -1829,6 +1839,11 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 					return nil, nil
 				}
 
+				underlying := UnwrapNamed(sym.Type)
+				if _, ok := underlying.(*StructType); ok {
+					isStructFieldAssignment = true
+				}
+
 				if c.currentFunc != nil && decl.Operator.Kind == token.Assign {
 					for _, v := range c.currentFunc.Results {
 						if v.Name != "" && v.Name == name {
@@ -1838,7 +1853,7 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 				}
 				stmt.Left = append(stmt.Left, targetExpr)
 			}
-			stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, false, false))
+			stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, resolvedSymbolConfig{isStructFieldAssignment: isStructFieldAssignment}))
 		}
 
 		stmt.Right = append(stmt.Right, valueExpr)
@@ -1966,7 +1981,10 @@ func (c *Checker) checkDefineAssignStmt(decl *ast.AssignStmt) Stmt {
 			if !c.declareNoShadow(c.scope, sym, "variable") {
 				return nil
 			}
-			stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, isValidCall, isMultiValueCall))
+			stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, resolvedSymbolConfig{
+				fromFunc:     isValidCall,
+				isMultiValue: isMultiValueCall,
+			}))
 		}
 		return stmt
 	}
@@ -2021,7 +2039,10 @@ func (c *Checker) checkDefineAssignStmt(decl *ast.AssignStmt) Stmt {
 		if !c.declareNoShadow(c.scope, sym, "variable") {
 			return nil
 		}
-		stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, isValidCall, isMultiValueCall))
+		stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, resolvedSymbolConfig{
+			fromFunc:     isValidCall,
+			isMultiValue: isMultiValueCall,
+		}))
 	}
 	return stmt
 }
@@ -2159,7 +2180,7 @@ func (c *Checker) checkIncDecStmt(decl *ast.IncDecStmt) *IncDecStmt {
 	}
 
 	return &IncDecStmt{
-		X:        &IdentExpr{Type: sym.Type, Symbol: resolvedSymbol(sym, false, false), Value: x.Name.Value},
+		X:        &IdentExpr{Type: sym.Type, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{}), Value: x.Name.Value},
 		Operator: decl.Operator.Kind,
 	}
 }
@@ -2181,7 +2202,7 @@ func (c *Checker) checkDefinedTypeDecl(decl *ast.DefinedTypeDecl) Decl {
 		return nil
 	}
 
-	return &DefinedTypeDecl{Name: decl.Name.Value, Symbol: resolvedSymbol(sym, false, false), Type: typ, RawType: decl.RawType}
+	return &DefinedTypeDecl{Name: decl.Name.Value, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{}), Type: typ, RawType: decl.RawType}
 }
 
 // checkStructDecl validates struct statement.
@@ -2204,7 +2225,7 @@ func (c *Checker) checkStructDecl(decl *ast.StructDecl) Decl {
 		return nil
 	}
 
-	sd := &StructDecl{Name: decl.Name.Value, Symbol: resolvedSymbol(sym, false, false)}
+	sd := &StructDecl{Name: decl.Name.Value, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{})}
 	for _, f := range fields {
 		sd.Fields = append(sd.Fields, FieldDecl{Name: f.Name, Type: f.Type, Default: f.Default})
 	}
@@ -2233,7 +2254,7 @@ func (c *Checker) checkEnumDecl(decl *ast.EnumDecl) Decl {
 		return nil
 	}
 
-	ed := &EnumDecl{Name: decl.Name.Value, Symbol: resolvedSymbol(sym, false, false)}
+	ed := &EnumDecl{Name: decl.Name.Value, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{})}
 	for _, v := range variants {
 		ed.Variants = append(ed.Variants, v)
 	}
@@ -2262,7 +2283,7 @@ func (c *Checker) checkSumDecl(decl *ast.SumDecl) Decl {
 		return nil
 	}
 
-	sd := &SumDecl{Name: decl.Name.Value, Symbol: resolvedSymbol(sym, false, false)}
+	sd := &SumDecl{Name: decl.Name.Value, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{})}
 	for _, v := range variants {
 		sd.Variants = append(sd.Variants, v)
 	}
@@ -2291,7 +2312,7 @@ func (c *Checker) checkInterfaceDecl(decl *ast.InterfaceDecl) Decl {
 		return nil
 	}
 
-	id := &InterfaceDecl{Name: decl.Name.Value, Symbol: resolvedSymbol(sym, false, false)}
+	id := &InterfaceDecl{Name: decl.Name.Value, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{})}
 	for _, m := range methods {
 		im := InterfaceMethod{Name: m.Name}
 		if m.FuncType != nil {
@@ -2354,7 +2375,7 @@ func (c *Checker) checkImplementsDecl(decl *ast.ImplementsDecl) Decl {
 		Decl:          decl,
 	})
 
-	return &ImplementsDecl{Implements: decl.TypeName.Value, Symbol: resolvedSymbol(sym, false, false), Interface: ifaceType, RawType: decl.RawType}
+	return &ImplementsDecl{Implements: decl.TypeName.Value, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{}), Interface: ifaceType, RawType: decl.RawType}
 }
 
 // implementsInterface loops over interface methods to verify if all methods
@@ -2914,8 +2935,8 @@ func (c *Checker) checkRangeStmt(stmt *ast.RangeStmt, returnInputVarsInitialized
 				return
 			}
 
-			keyExpr := &IdentExpr{Type: rangekeyType, Symbol: resolvedSymbol(keySym, false, false), Value: stmt.Key.Name.Value}
-			valueExpr := &IdentExpr{Type: rangeValueType, Symbol: resolvedSymbol(valueSym, false, false), Value: stmt.Value.Name.Value}
+			keyExpr := &IdentExpr{Type: rangekeyType, Symbol: resolvedSymbol(keySym, resolvedSymbolConfig{}), Value: stmt.Key.Name.Value}
+			valueExpr := &IdentExpr{Type: rangeValueType, Symbol: resolvedSymbol(valueSym, resolvedSymbolConfig{}), Value: stmt.Value.Name.Value}
 			rstmt.Key = keyExpr
 			rstmt.Value = valueExpr
 		} else if stmt.Key != nil {
@@ -2933,7 +2954,7 @@ func (c *Checker) checkRangeStmt(stmt *ast.RangeStmt, returnInputVarsInitialized
 				return
 			}
 
-			keyExpr := &IdentExpr{Type: rangekeyType, Symbol: resolvedSymbol(keySym, false, false), Value: stmt.Key.Name.Value}
+			keyExpr := &IdentExpr{Type: rangekeyType, Symbol: resolvedSymbol(keySym, resolvedSymbolConfig{}), Value: stmt.Key.Name.Value}
 			rstmt.Key = keyExpr
 		}
 
@@ -4119,18 +4140,19 @@ func (c *Checker) checkReturnVarsInitialized(a []string, s string) []string {
 
 // resolvedSymbol resolves type checked Symbol for
 // the High-Level Intermediate Representation
-func resolvedSymbol(s *Symbol, fromFunc bool, isMultiValue bool) ResolvedSymbol {
+func resolvedSymbol(s *Symbol, config resolvedSymbolConfig) ResolvedSymbol {
 	if s == nil {
 		return ResolvedSymbol{}
 	}
 
 	return ResolvedSymbol{
-		Name:         s.Name,
-		Kind:         s.Kind,
-		Type:         s.Type,
-		IsBlank:      isBlankOrEmpty(s.Name),
-		FromFunc:     fromFunc,
-		IsMultiValue: isMultiValue,
+		Name:                    s.Name,
+		Kind:                    s.Kind,
+		Type:                    s.Type,
+		IsBlank:                 isBlankOrEmpty(s.Name),
+		FromFunc:                config.fromFunc,
+		IsMultiValue:            config.isMultiValue,
+		IsStructFieldAssignment: config.isStructFieldAssignment,
 	}
 }
 
