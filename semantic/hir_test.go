@@ -3307,6 +3307,7 @@ func f(u User) int {
 		sel1, ok := as1.Left[0].(*SelectorExpr)
 		require.Equal(t, true, ok)
 		require.Equal(t, false, sel1.IsMethod)
+		require.Equal(t, true, sel1.IsStructFieldAssignment)
 
 		selx1, ok := sel1.X.(*IdentExpr)
 		require.Equal(t, true, ok)
