@@ -3308,6 +3308,8 @@ func f(u User) int {
 		require.Equal(t, true, ok)
 		require.Equal(t, false, sel1.IsMethod)
 		require.Equal(t, true, sel1.IsStructFieldAssignment)
+		require.NotNil(t, sel1.LastFieldType)
+		require.Equal(t, TInt, sel1.LastFieldType)
 
 		selx1, ok := sel1.X.(*IdentExpr)
 		require.Equal(t, true, ok)

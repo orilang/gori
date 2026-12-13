@@ -221,6 +221,7 @@ type SelectorExpr struct {
 	X                       Expr
 	Type                    Type
 	Selector                string
+	LastFieldType           Type // only used with struct field
 	IsMethod                bool
 	IsStructFieldAssignment bool
 }
