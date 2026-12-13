@@ -2471,6 +2471,7 @@ func (c *Checker) checkSelectorExpr(expr *ast.SelectorExpr, config exprConfig) (
 			return TInvalid, nil
 		}
 		selx.IsStructFieldAssignment = config.isStructFieldAssignment
+		selx.IsStructFieldRead = !config.isStructFieldAssignment
 		selx.LastFieldType = typ
 		return typ, selx
 

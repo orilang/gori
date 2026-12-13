@@ -224,6 +224,7 @@ type SelectorExpr struct {
 	LastFieldType           Type // only used with struct field
 	IsMethod                bool
 	IsStructFieldAssignment bool
+	IsStructFieldRead       bool
 }
 
 type SliceLitExpr struct {
