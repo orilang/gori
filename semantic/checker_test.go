@@ -1243,7 +1243,7 @@ func f(m hashmap[string]string) string {
 		}
 
 		check := NewChecker()
-		typ, ex := check.checkSelectorExpr(&ast.SelectorExpr{X: &ast.BadExpr{}})
+		typ, ex := check.checkSelectorExpr(&ast.SelectorExpr{X: &ast.BadExpr{}}, exprConfig{})
 		assert.Equal(t, TInvalid, typ)
 		assert.Equal(t, nil, ex)
 	})

@@ -248,6 +248,9 @@ type exprConfig struct {
 
 	// allowTypeIdentifier must be set to true if we want type used as value.
 	allowTypeIdentifier bool
+
+	// isStructFieldAssignment must be used only with struct field
+	isStructFieldAssignment bool
 }
 
 // structHasDefaults hold requirements struct that contains fields

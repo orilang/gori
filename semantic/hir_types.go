@@ -218,10 +218,11 @@ type CallExpr struct {
 }
 
 type SelectorExpr struct {
-	X        Expr
-	Type     Type
-	Selector string
-	IsMethod bool
+	X                       Expr
+	Type                    Type
+	Selector                string
+	IsMethod                bool
+	IsStructFieldAssignment bool
 }
 
 type SliceLitExpr struct {

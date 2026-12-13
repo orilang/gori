@@ -1058,7 +1058,7 @@ func (c *Checker) checkExpr(expr ast.Expr, config exprConfig) (Type, Expr) {
 		}
 
 	case *ast.SelectorExpr:
-		return c.checkSelectorExpr(t)
+		return c.checkSelectorExpr(t, exprConfig{isStructFieldAssignment: config.isStructFieldAssignment})
 
 	case *ast.MakeExpr:
 		typ := c.resolveType(t.Type)
@@ -1600,7 +1600,7 @@ func (c *Checker) checkAssignableExpr(expr ast.Expr, config exprConfig) (Type, E
 		return c.checkExprInCurrentMode(t, config)
 
 	case *ast.SelectorExpr:
-		typ, selx := c.checkSelectorExpr(t)
+		typ, selx := c.checkSelectorExpr(t, config)
 		if _, ok := typ.(*FuncMethod); ok {
 			c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("methods are not assignable at %d:%d-%d", expr.Start().Line, expr.Start().Column, expr.End().Column)})
 			return TInvalid, nil
@@ -1691,7 +1691,7 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 							return nil, nil
 						}
 
-						targetType, targetExpr := c.checkAssignableExpr(left, exprConfig{isWriteIndexingAssigment: true})
+						targetType, targetExpr := c.checkAssignableExpr(left, exprConfig{isWriteIndexingAssigment: true, isStructFieldAssignment: true})
 						if !IsAssignableTo(targetType, valueType) {
 							c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("cannot assign value of type %s to variable of type %s at %d:%d-%d", stringifyType(valueType), stringifyType(targetType), right.Start().Line, right.Start().Column, right.End().Column)})
 							return nil, nil
@@ -1775,7 +1775,7 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 						return nil, nil
 					}
 
-					targetType, targetExpr := c.checkAssignableExpr(left, exprConfig{isWriteIndexingAssigment: true})
+					targetType, targetExpr := c.checkAssignableExpr(left, exprConfig{isWriteIndexingAssigment: true, isStructFieldAssignment: true})
 					if IsInvalid(targetType) {
 						c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("invalid variable type %s at %d:%d-%d", stringifyType(targetType), left.Start().Line, left.Start().Column, left.End().Column)})
 						return nil, nil
@@ -1833,7 +1833,7 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 					return nil, nil
 				}
 
-				targetType, targetExpr := c.checkAssignableExpr(decl.Left[index], exprConfig{isWriteIndexingAssigment: true})
+				targetType, targetExpr := c.checkAssignableExpr(decl.Left[index], exprConfig{isWriteIndexingAssigment: true, isStructFieldAssignment: true})
 				if !IsAssignableTo(targetType, valueType) {
 					c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("cannot assign value of type %s to variable of type %s at %d:%d-%d", stringifyType(valueType), stringifyType(targetType), right.Start().Line, right.Start().Column, right.End().Column)})
 					return nil, nil
@@ -2448,8 +2448,8 @@ func (c *Checker) checkExprStmt(stmt *ast.ExprStmt) Stmt {
 
 // checkSelectorExpr validates selector expression and return its type.
 // An error is emitted if any
-func (c *Checker) checkSelectorExpr(expr *ast.SelectorExpr) (Type, Expr) {
-	baseType, baseExpr := c.checkExprInCurrentMode(expr.X, exprConfig{})
+func (c *Checker) checkSelectorExpr(expr *ast.SelectorExpr, config exprConfig) (Type, Expr) {
+	baseType, baseExpr := c.checkExprInCurrentMode(expr.X, exprConfig{isStructFieldAssignment: config.isStructFieldAssignment})
 	if IsInvalid(baseType) {
 		c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("invalid type %q at %d:%d-%d", stringifyType(baseType), expr.Start().Line, expr.Start().Column, expr.End().Column)})
 		return TInvalid, nil
@@ -2470,6 +2470,7 @@ func (c *Checker) checkSelectorExpr(expr *ast.SelectorExpr) (Type, Expr) {
 			c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unknown field %q at %d:%d", expr.Selector.Value, expr.Selector.Line, expr.Selector.Column)})
 			return TInvalid, nil
 		}
+		selx.IsStructFieldAssignment = config.isStructFieldAssignment
 		return typ, selx
 
 	case *InterfaceType:
