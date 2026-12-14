@@ -9811,6 +9811,39 @@ func f() {
 }
 `,
 			},
+			{
+				data: `package main
+
+type User struct {
+  age int
+}
+
+func println(age int) {}
+
+func f(u User) {
+  u.age = 1
+  u.age++
+  println(u.age)
+}
+`,
+			},
+			{
+				err: true,
+				data: `package main
+
+type User struct {
+  age string
+}
+
+func println(age int) {}
+
+func f(u User) {
+  u.age = 1
+  u.age++
+  println(u.age)
+}
+`,
+			},
 		}
 
 		for i, tc := range tests {

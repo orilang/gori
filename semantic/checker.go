@@ -2157,32 +2157,51 @@ func (c *Checker) checkReturnStmt(decl *ast.ReturnStmt, returnInputVarsInitializ
 
 // checkIncDecStmt validates increment/decrement statement.
 // An error is emitted if any
-func (c *Checker) checkIncDecStmt(decl *ast.IncDecStmt) *IncDecStmt {
-	x, ok := decl.X.(*ast.IdentExpr)
-	if !ok {
-		c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("variable %#v is not an identifier at %d:%d-%d", decl, decl.Start().Line, decl.Start().Column, decl.End().Column)})
-		return nil
+func (c *Checker) checkIncDecStmt(decl *ast.IncDecStmt) Stmt {
+	switch t := decl.X.(type) {
+	case *ast.IdentExpr:
+		sym := c.scope.Lookup(t.Name.Value)
+		if sym == nil {
+			c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("assigment %q is undefined at %d:%d-%d", t.Name.Value, decl.Start().Line, decl.Start().Column, decl.End().Column)})
+			return nil
+		}
+
+		if sym.Kind == SymConst {
+			c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("const %q cannot be modified at %d:%d-%d", t.Name.Value, decl.Start().Line, decl.Start().Column, decl.End().Column)})
+		}
+
+		if !IsNumeric(sym.Type) {
+			c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("variable %q is a non-numeric type at %d:%d-%d", t.Name.Value, decl.Start().Line, decl.Start().Column, decl.End().Column)})
+			return nil
+		}
+
+		return &IncDecStmt{
+			X: &IdentExpr{
+				Type:   sym.Type,
+				Symbol: resolvedSymbol(sym, resolvedSymbolConfig{}),
+				Value:  t.Name.Value,
+			},
+			Operator: decl.Operator.Kind,
+		}
+
+	case *ast.SelectorExpr:
+		_, baseExpr := c.checkExprInCurrentMode(decl.X, exprConfig{isStructFieldAssignment: true})
+
+		if selx, ok := baseExpr.(*SelectorExpr); ok {
+			if !IsNumeric(selx.LastFieldType) {
+				c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("variable %q is a non-numeric type at %d:%d-%d", selx.Selector, decl.Start().Line, decl.Start().Column, decl.End().Column)})
+				return nil
+			}
+
+			return &IncDecStmt{
+				X:        selx,
+				Operator: decl.Operator.Kind,
+			}
+		}
 	}
 
-	sym := c.scope.Lookup(x.Name.Value)
-	if sym == nil {
-		c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("assigment %q is undefined at %d:%d-%d", x.Name.Value, decl.Start().Line, decl.Start().Column, decl.End().Column)})
-		return nil
-	}
-
-	if sym.Kind == SymConst {
-		c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("const %q cannot be modified at %d:%d-%d", x.Name.Value, decl.Start().Line, decl.Start().Column, decl.End().Column)})
-	}
-
-	if !IsNumeric(sym.Type) {
-		c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("variable %q is a non-numeric type at %d:%d-%d", x.Name.Value, decl.Start().Line, decl.Start().Column, decl.End().Column)})
-		return nil
-	}
-
-	return &IncDecStmt{
-		X:        &IdentExpr{Type: sym.Type, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{}), Value: x.Name.Value},
-		Operator: decl.Operator.Kind,
-	}
+	c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("BBBvariable %#v is not an identifier at %d:%d-%d", decl, decl.Start().Line, decl.Start().Column, decl.End().Column)})
+	return nil
 }
 
 // checkDefinedTypeDecl validates type declaration statement.
