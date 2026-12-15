@@ -211,16 +211,18 @@ func (p *Parser) parseFuncReturnTypes() ast.ReturnTypes {
 			// entering into kind: (type, type)
 			for p.kind() != token.RParen && p.kind() != token.LBrace && p.kind() != token.EOF {
 				if token.IsMapType(p.kind()) {
-					result.List = append(result.List, ast.Param{Type: p.parseMapsHashMapsDecl()})
+					typ := p.parseMapsHashMapsDecl()
+					result.List = append(result.List, ast.Param{Type: typ, RawType: ast.RawType(typ)})
 				} else if p.kind() == token.LBracket {
-					result.List = append(result.List, ast.Param{Type: p.parseSliceOrArrayType()})
+					typ := p.parseSliceOrArrayType()
+					result.List = append(result.List, ast.Param{Type: typ, RawType: ast.RawType(typ)})
 				} else {
 					typ, btyp, bad := p.parseFuncParamType(true)
 					if bad {
 						result.List = append(result.List, ast.Param{Type: btyp})
 						return result
 					}
-					result.List = append(result.List, ast.Param{Type: typ})
+					result.List = append(result.List, ast.Param{Type: typ, RawType: ast.RawType(typ)})
 				}
 
 				if p.kind() != token.Comma && p.kind() != token.RParen {
@@ -266,9 +268,11 @@ func (p *Parser) parseFuncReturnTypes() ast.ReturnTypes {
 	}
 
 	if token.IsMapType(p.kind()) {
-		result.List = append(result.List, ast.Param{Type: p.parseMapsHashMapsDecl()})
+		typ := p.parseMapsHashMapsDecl()
+		result.List = append(result.List, ast.Param{Type: typ, RawType: ast.RawType(typ)})
 	} else if p.kind() == token.LBracket {
-		result.List = append(result.List, ast.Param{Type: p.parseSliceOrArrayType()})
+		typ := p.parseSliceOrArrayType()
+		result.List = append(result.List, ast.Param{Type: typ, RawType: ast.RawType(typ)})
 	} else {
 		typ, btyp, bad := p.parseFuncParamType(true)
 		if bad {
@@ -276,7 +280,7 @@ func (p *Parser) parseFuncReturnTypes() ast.ReturnTypes {
 			result.List = append(result.List, ast.Param{Type: btyp})
 			return result
 		}
-		result.List = append(result.List, ast.Param{Type: typ})
+		result.List = append(result.List, ast.Param{Type: typ, RawType: ast.RawType(typ)})
 	}
 
 	next := p.peek()
