@@ -110,16 +110,21 @@ func (p *Parser) parseFuncSignatureParam() ast.Param {
 
 // parseFuncSignatureParamType returns func parameter type
 func (p *Parser) parseFuncSignatureParamType() ast.Type {
-	typ := &ast.NamedType{}
-	tok := p.next()
-
-	if token.IsFuncParamTypes(tok.Kind) {
+	if token.IsMapType(p.kind()) {
+		return p.parseMapsHashMapsDecl()
+	} else if p.kind() == token.LBracket {
+		return p.parseSliceOrArrayType()
+	} else if token.IsFuncParamTypes(p.kind()) {
+		typ := &ast.NamedType{}
+		tok := p.next()
 		typ.Parts = append(typ.Parts, tok)
+		return typ
 	} else {
+		tok := p.next()
 		p.Errors = append(p.Errors, fmt.Errorf("%d:%d: unsupported type with %v %q", tok.Line, tok.Column, tok.Kind, tok.Value))
 		p.consumeTo(token.RParen)
+		return &ast.BadType{From: tok, Reason: "unexpected type name"}
 	}
-	return typ
 }
 
 // parseFuncSignatureReturnTypes returns func return types
@@ -144,7 +149,7 @@ func (p *Parser) parseFuncSignatureReturnTypes() ast.ReturnTypes {
 
 		result.LParen = lp
 		// entering into kind: (indentA indentB, indentC indentD) or (indentA indentB)
-		if p.kindNext(p.position+2) == token.Comma || p.kindNext(p.position+2) == token.RParen {
+		if p.kindNext(p.position+1) == token.LBracket || p.kindNext(p.position+2) == token.Comma || p.kindNext(p.position+2) == token.RParen {
 			for p.kind() != token.RParen && p.kind() != token.LBrace && p.kind() != token.EOF {
 				result.List = append(result.List, p.parseFuncSignatureParam())
 
@@ -164,8 +169,16 @@ func (p *Parser) parseFuncSignatureReturnTypes() ast.ReturnTypes {
 		} else {
 			// entering into kind: (type, type)
 			for p.kind() != token.RParen && p.kind() != token.LBrace && p.kind() != token.EOF {
-				typ := p.parseFuncSignatureParamType()
-				result.List = append(result.List, ast.Param{Type: typ, RawType: ast.RawType(typ)})
+				if token.IsMapType(p.kind()) {
+					typ := p.parseMapsHashMapsDecl()
+					result.List = append(result.List, ast.Param{Type: typ, RawType: ast.RawType(typ)})
+				} else if p.kind() == token.LBracket {
+					typ := p.parseSliceOrArrayType()
+					result.List = append(result.List, ast.Param{Type: typ, RawType: ast.RawType(typ)})
+				} else {
+					typ := p.parseFuncSignatureParamType()
+					result.List = append(result.List, ast.Param{Type: typ, RawType: ast.RawType(typ)})
+				}
 
 				if p.kind() != token.Comma && p.kind() != token.RParen {
 					p.Errors = append(p.Errors, fmt.Errorf("%d:%d: expected ',' after parameter(s), got %v %q", p.peek().Line, p.peek().Column, p.peek().Kind, p.peek().Value))
