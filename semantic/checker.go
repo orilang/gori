@@ -1665,7 +1665,10 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 				}
 
 				for k, fnv := range fm.FuncType.Results {
-					var sym *Symbol
+					var (
+						sym                     *Symbol
+						isStructFieldAssignment bool
+					)
 					valueType := c.checkTypeInCurrentMode(fnv.Type)
 					left := decl.Left[k]
 					name, found := exprName(left)
@@ -1697,6 +1700,11 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 							return nil, nil
 						}
 
+						underlying := UnwrapNamed(sym.Type)
+						if _, ok := underlying.(*StructType); ok {
+							isStructFieldAssignment = true
+						}
+
 						if c.currentFunc != nil && decl.Operator.Kind == token.Assign {
 							for _, v := range c.currentFunc.Results {
 								if v.Name != "" && v.Name == name {
@@ -1707,8 +1715,9 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 						stmt.Left = append(stmt.Left, targetExpr)
 					}
 					stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, resolvedSymbolConfig{
-						fromFunc:     isValidCall,
-						isMultiValue: isMultiValueCall,
+						fromFunc:                isValidCall,
+						isMultiValue:            isMultiValueCall,
+						isStructFieldAssignment: isStructFieldAssignment,
 					}))
 				}
 
