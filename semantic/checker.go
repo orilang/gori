@@ -100,7 +100,7 @@ func NewChecker() *Checker {
 
 // Check performs the type checking step to validate
 // all code definition structure and fill diagnostics when
-// errros are found
+// errors are found
 func (c *Checker) Check(file *ast.File) (Program, Diagnostics) {
 	pf := &File{Package: file.PackageKW.Value}
 	c.program.Files = append(c.program.Files, pf)
@@ -1682,6 +1682,10 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 							Kind: SymVar,
 							Type: valueType,
 						}
+						// Appending with nil is done on purpose for blank vars
+						// when having multiple LHS values.
+						// This prevents index out of range
+						stmt.Left = append(stmt.Left, nil)
 					} else {
 						sym = c.scope.Lookup(name)
 						if sym == nil {
@@ -1772,6 +1776,10 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 						Type:       valueType,
 						IsComptime: c.inComptimeFunc,
 					}
+					// Appending with nil is done on purpose for blank vars
+					// when having multiple LHS values.
+					// This prevents index out of range
+					stmt.Left = append(stmt.Left, nil)
 				} else {
 					sym = c.scope.Lookup(name)
 					if sym == nil {
@@ -1830,6 +1838,10 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 					Type:       valueType,
 					IsComptime: c.inComptimeFunc,
 				}
+				// Appending with nil is done on purpose for blank vars
+				// when having multiple LHS values.
+				// This prevents index out of range
+				stmt.Left = append(stmt.Left, nil)
 			} else {
 				sym = c.scope.Lookup(name)
 				if sym == nil {
