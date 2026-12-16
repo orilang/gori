@@ -6,6 +6,7 @@ func (*Return) instrNode()          {}
 func (*Const) instrNode()           {}
 func (*Call) instrNode()            {}
 func (*CallMethod) instrNode()      {}
+func (*MethodGet) instrNode()       {}
 func (*Branch) instrNode()          {}
 func (*Label) instrNode()           {}
 func (*Jump) instrNode()            {}
@@ -22,5 +23,6 @@ func (*IterValue) instrNode()       {}
 func (*DefinedTypeDecl) instrNode() {}
 func (*StructDecl) instrNode()      {}
 func (*FieldGet) instrNode()        {}
+func (*FieldSet) instrNode()        {}
 func (*InterfaceDecl) instrNode()   {}
 func (*ImplementsDecl) instrNode()  {}

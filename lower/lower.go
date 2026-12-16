@@ -193,14 +193,9 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 		irr := &ir.Return{}
 		for _, v := range stmt.Values {
 			st := l.lower(v, config)
-			if st.isSelectorExpr {
-				selx := l.selectorExpr(false, st.selectors, nil)
-				irr.Values = append(irr.Values, string(selx))
-			} else {
-				rt = append(rt, st.values...)
-				for _, rv := range st.values {
-					irr.Values = append(irr.Values, string(rv))
-				}
+			rt = append(rt, st.values...)
+			for _, rv := range st.values {
+				irr.Values = append(irr.Values, string(rv))
 			}
 		}
 
@@ -225,13 +220,42 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 					continue
 				}
 
-				if ss.FromFunc && ss.IsMultiValue {
-					l.instructions = append(l.instructions, &ir.Extract{
-						Result: ss.Name,
-						Value:  singleValue(right.values),
-						Index:  k,
+				switch {
+				case ss.FromFunc && ss.IsMultiValue:
+					if ss.IsStructFieldAssignment {
+						left := l.lower(stmt.Left[k], inputConfig{})
+
+						t := fmt.Sprintf("t%d", l.tIndex)
+						l.tIndex++
+
+						l.instructions = append(l.instructions, &ir.Extract{
+							Result: t,
+							Value:  singleValue(right.values),
+							Index:  k,
+						})
+
+						l.instructions = append(l.instructions, &ir.FieldSet{
+							Fields:   left.structFieldAssignment,
+							Operator: operator,
+							Value:    t,
+						})
+					} else {
+						l.instructions = append(l.instructions, &ir.Extract{
+							Result: ss.Name,
+							Value:  singleValue(right.values),
+							Index:  k,
+						})
+					}
+
+				case ss.IsStructFieldAssignment:
+					left := l.lower(stmt.Left[k], inputConfig{})
+					l.instructions = append(l.instructions, &ir.FieldSet{
+						Fields:   left.structFieldAssignment,
+						Operator: operator,
+						Value:    singleValue(right.values),
 					})
-				} else {
+
+				default:
 					l.instructions = append(l.instructions, &ir.Assigment{
 						Result:   ss.Name,
 						Operator: operator,
@@ -271,11 +295,20 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 				continue
 			}
 
-			l.instructions = append(l.instructions, &ir.Assigment{
-				Result:   ss.Name,
-				Operator: operator,
-				Value:    snapshots[k],
-			})
+			if ss.IsStructFieldAssignment {
+				left := l.lower(stmt.Left[k], inputConfig{})
+				l.instructions = append(l.instructions, &ir.FieldSet{
+					Fields:   left.structFieldAssignment,
+					Operator: operator,
+					Value:    snapshots[k],
+				})
+			} else {
+				l.instructions = append(l.instructions, &ir.Assigment{
+					Result:   ss.Name,
+					Operator: operator,
+					Value:    snapshots[k],
+				})
+			}
 
 			data.values = append(data.values, ir.Value(ss.Name))
 		}
@@ -510,6 +543,17 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 			}
 		}
 
+		var tagValue, result string
+		if stmt.Init != nil {
+			tagValue = singleValue(l.lower(stmt.Init, inputConfig{}).values)
+		}
+
+		if stmt.Tag != nil {
+			tagValue = singleValue(l.lower(stmt.Tag, inputConfig{}).values)
+			result = fmt.Sprintf("t%d", l.tIndex)
+			l.tIndex++
+		}
+
 		lgl := len(swLabels)
 		if lgl > 0 {
 			if config.isForSwitch {
@@ -530,17 +574,6 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 					dft:  true,
 				})
 			}
-		}
-
-		var tagValue, result string
-		if stmt.Init != nil {
-			tagValue = singleValue(l.lower(stmt.Init, inputConfig{}).values)
-		}
-
-		if stmt.Tag != nil {
-			tagValue = singleValue(l.lower(stmt.Tag, inputConfig{}).values)
-			result = fmt.Sprintf("t%d", l.tIndex)
-			l.tIndex++
 		}
 
 		for _, sc := range swLabels {
@@ -804,6 +837,21 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 
 	case *semantic.IncDecStmt:
 		x := l.lowerExpr(stmt.X)
+		if x.isStructFieldAssignment {
+			var operator string
+			if stmt.Operator == token.PPlus {
+				operator = "+="
+			} else {
+				operator = "-="
+			}
+			l.instructions = append(l.instructions, &ir.FieldSet{
+				Fields:   x.structFieldAssignment,
+				Operator: operator,
+				Value:    "1",
+			})
+			return
+		}
+
 		l.instructions = append(l.instructions, &ir.IncDec{
 			Value:    singleValue(x.values),
 			Operator: token.AssignOpString(stmt.Operator),
@@ -1081,15 +1129,6 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 		lv := singleValue(left.values)
 		rv := singleValue(right.values)
 
-		if left.isSelectorExpr {
-			selx := l.selectorExpr(false, left.selectors, nil)
-			lv = string(selx)
-		}
-		if right.isSelectorExpr {
-			selx := l.selectorExpr(false, right.selectors, nil)
-			rv = string(selx)
-		}
-
 		t := fmt.Sprintf("t%d", l.tIndex)
 		l.tIndex++
 		l.instructions = append(l.instructions, &ir.Binary{
@@ -1129,20 +1168,25 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 		}
 
 		callee := l.lower(expr.Callee, inputConfig{})
-		if callee.isSelectorExpr {
-			selx := l.selectorExpr(expr.FromFunc, callee.selectors, args)
-			data.values = append(data.values, ir.Value(selx))
+		t := fmt.Sprintf("t%d", l.tIndex)
+		l.tIndex++
+
+		if callee.isSelectorExprMethod {
+			l.instructions = append(l.instructions, &ir.CallMethod{
+				Result: t,
+				Name:   singleValue(callee.values),
+				Args:   args,
+			})
 		} else {
-			t := fmt.Sprintf("t%d", l.tIndex)
-			l.tIndex++
 			l.instructions = append(l.instructions, &ir.Call{
 				Result:   t,
 				Name:     singleValue(callee.values),
 				Args:     args,
 				FromFunc: expr.FromFunc,
 			})
-			data.values = append(data.values, ir.Value(t))
 		}
+
+		data.values = append(data.values, ir.Value(t))
 		kind, typ, ukind := l.exprTypeKind(expr.CalleeType)
 		data.exprKind = kind
 		data.exprType = typ
@@ -1152,10 +1196,6 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 	case *semantic.UnaryExpr:
 		ex := l.lower(expr.Right, inputConfig{})
 		value := singleValue(ex.values)
-		if ex.isSelectorExpr {
-			selx := l.selectorExpr(false, ex.selectors, nil)
-			value = string(selx)
-		}
 
 		t := fmt.Sprintf("t%d", l.tIndex)
 		l.tIndex++
@@ -1187,8 +1227,58 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 
 	case *semantic.SelectorExpr:
 		ex := l.lower(expr.X, inputConfig{})
-		data.isSelectorExpr = true
-		data.selectors = append(data.selectors, singleValue(ex.values), expr.Selector)
+		data.isStructFieldAssignment = expr.IsStructFieldAssignment
+		data.isSelectorExprMethod = expr.IsMethod
+
+		if expr.IsStructFieldAssignment {
+			var selectors []string
+			if ex.isStructFieldAssignment {
+				selectors = append(selectors, ex.structFieldAssignment...)
+			}
+
+			if len(ex.values) > 0 {
+				selectors = append(selectors, singleValue(ex.values))
+			}
+
+			selectors = append(selectors, expr.Selector)
+
+			kind, typ, ukind := l.exprTypeKind(expr.LastFieldType)
+			data.exprKind = kind
+			data.exprType = typ
+			data.exprUnderlyingKind = ukind
+			data.structFieldAssignment = slices.Clone(selectors)
+			return
+		}
+
+		t := fmt.Sprintf("t%d", l.tIndex)
+		l.tIndex++
+		if expr.IsMethod {
+			l.instructions = append(l.instructions, &ir.MethodGet{
+				Result:   t,
+				X:        singleValue(ex.values),
+				Selector: expr.Selector,
+			})
+		} else {
+			l.instructions = append(l.instructions, &ir.FieldGet{
+				Result:   t,
+				X:        singleValue(ex.values),
+				Selector: expr.Selector,
+			})
+		}
+
+		kind, typ, ukind := l.exprTypeKind(expr.Type)
+		data.exprKind = kind
+		data.exprType = typ
+		data.exprUnderlyingKind = ukind
+
+		if expr.IsStructFieldRead {
+			kind, typ, ukind := l.exprTypeKind(expr.LastFieldType)
+			data.exprKind = kind
+			data.exprType = typ
+			data.exprUnderlyingKind = ukind
+		}
+
+		data.values = append(data.values, ir.Value(t))
 		return
 
 	default:
@@ -1196,27 +1286,6 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 	}
 
 	return
-}
-
-// selectorExpr sets instructions for call methods of field selector and returns ir.Value
-func (l *Lower) selectorExpr(isFromFunc bool, selectors, args []string) ir.Value {
-	t := fmt.Sprintf("t%d", l.tIndex)
-	l.tIndex++
-	if isFromFunc {
-		l.instructions = append(l.instructions, &ir.CallMethod{
-			Result:   t,
-			Name:     selectors[0],
-			Selector: selectors[1],
-			Args:     args,
-		})
-	} else {
-		l.instructions = append(l.instructions, &ir.FieldGet{
-			Result:   t,
-			X:        selectors[0],
-			Selector: selectors[1],
-		})
-	}
-	return ir.Value(t)
 }
 
 // exprTypeKind returns expression kind based on its type

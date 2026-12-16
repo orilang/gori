@@ -61,9 +61,10 @@ type infos struct {
 	exprKind       exprKind
 	exprType       semantic.Type
 	// Used only when exprKind == exprKindNamedType
-	exprUnderlyingKind exprKind
-	isSelectorExpr     bool
-	selectors          []string
+	exprUnderlyingKind      exprKind
+	isStructFieldAssignment bool
+	isSelectorExprMethod    bool
+	structFieldAssignment   []string
 }
 
 type forStmtKind int

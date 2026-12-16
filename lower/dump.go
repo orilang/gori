@@ -63,7 +63,10 @@ func (d *dumper) node(indent int, n any) {
 		}
 
 	case *ir.CallMethod:
-		d.line(indent, fmt.Sprintf("%s = call_method %s, %s(%s)", t.Result, t.Name, t.Selector, strings.Join(t.Args, ", ")))
+		d.line(indent, fmt.Sprintf("%s = call_method %s(%s)", t.Result, t.Name, strings.Join(t.Args, ", ")))
+
+	case *ir.MethodGet:
+		d.line(indent, fmt.Sprintf("%s = method_get %s, %s", t.Result, t.X, t.Selector))
 
 	case *ir.Branch:
 		var branches []string
@@ -140,6 +143,9 @@ func (d *dumper) node(indent int, n any) {
 
 	case *ir.FieldGet:
 		d.line(indent, fmt.Sprintf("%s = field_get %s, %s", t.Result, t.X, t.Selector))
+
+	case *ir.FieldSet:
+		d.line(indent, fmt.Sprintf("field_set %s %s %s", strings.Join(t.Fields, ", "), t.Operator, t.Value))
 
 	case *ir.InterfaceDecl:
 		d.line(indent, fmt.Sprintf("type %s interface {", t.Name))

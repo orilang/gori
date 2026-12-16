@@ -59,10 +59,15 @@ type Call struct {
 }
 
 type CallMethod struct {
+	Result string
+	Name   string
+	Args   []string
+}
+
+type MethodGet struct {
 	Result   string
-	Name     string
+	X        string
 	Selector string
-	Args     []string
 }
 
 type BranchSub struct {
@@ -161,6 +166,12 @@ type FieldGet struct {
 	Result   string
 	X        string
 	Selector string
+}
+
+type FieldSet struct {
+	Fields   []string
+	Operator string
+	Value    string
 }
 
 type InterfaceDecl struct {
