@@ -5532,6 +5532,45 @@ entry:
 
 `,
 			},
+			{
+				data: `package main
+
+type Point struct {
+  x int
+  y int
+}
+
+func (p Point) values() (int, int) {
+  return p.y, p.x
+}
+
+func f(p Point) Point {
+  p.x, p.y = p.values()
+  return p
+}`,
+				expected: `type Point struct {
+  x int
+  y int
+}
+
+func f(p:Point) -> Point
+entry:
+    t0 = method_get p, values
+    t1 = call_method t0()
+    t2 = extract t1, 0
+    field_set p, x = t2
+    t3 = extract t1, 1
+    field_set p, y = t3
+    return p
+
+func (p:Point) values() -> (int, int)
+entry:
+    t0 = field_get p, y
+    t1 = field_get p, x
+    return t0, t1
+
+`,
+			},
 		}
 
 		for i, tc := range tests {
