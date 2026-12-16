@@ -3353,6 +3353,57 @@ for_end_0:
 			},
 			{
 				data: `package main
+
+type User struct {
+  age int
+}
+
+func f(u User, active bool) int {
+  for active {
+    switch u.age {
+    default:
+      return int(0)
+    case 1:
+      return int(1)
+    }
+  }
+  return int(2)
+}`,
+				expected: `type User struct {
+  age int
+}
+
+func f(u:User, active:bool) -> int
+entry:
+    jump for_cond_0
+
+for_cond_0:
+    branch active, for_body_0, for_end_0
+
+for_body_0:
+    t0 = field_get u, age
+    jump switch_1_check_2
+
+switch_1_check_2:
+    t1 = eq_bool t0, 1
+    branch t1, switch_1_case_2, switch_1_default
+
+switch_1_default:
+    t2 = const_int 0
+    return t2
+
+switch_1_case_2:
+    t3 = const_int 1
+    return t3
+
+for_end_0:
+    t4 = const_int 2
+    return t4
+
+`,
+			},
+			{
+				data: `package main
 func x() int {
   for a := int(0);a<5;a+=1 {
     if a == int(2) {
