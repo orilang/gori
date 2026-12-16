@@ -558,8 +558,15 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 		if lgl > 0 {
 			if config.isForSwitch {
 				config.isForSwitch = false
-				swl := swLabels[0]
-				jump := &ir.Jump{Name: swl.label, Index: swl.index}
+				nonDefaultCase := 0
+				for k, swl := range swLabels {
+					if !swl.dft {
+						nonDefaultCase = k
+						break
+					}
+				}
+				swl := swLabels[nonDefaultCase]
+				jump := &ir.Jump{Name: swl.label, Index: swl.index, NoSuffix: swl.dft}
 				l.instructions = append(l.instructions, jump)
 			}
 
