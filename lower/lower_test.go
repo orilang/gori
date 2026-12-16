@@ -4855,8 +4855,9 @@ type User struct {
 
 func getName(u:User) -> Name
 entry:
-    t0 = call_method u, name()
-    return t0
+    t0 = method_get u, name
+    t1 = call_method t0()
+    return t1
 
 func (u:User) name() -> Name
 entry:
@@ -4886,8 +4887,9 @@ func getName(u User) int {
 func getName(u:User) -> int
 entry:
     t0 = const_int 1
-    t1 = call_method u, name(t0)
-    return t1
+    t1 = method_get u, name
+    t2 = call_method t1(t0)
+    return t2
 
 func (u:User) name(a:int) -> int
 entry:
@@ -4917,8 +4919,9 @@ func getName(u User) int {
 
 func getName(u:User) -> int
 entry:
-    t0 = call_method u, name()
-    return t0
+    t0 = method_get u, name
+    t1 = call_method t0()
+    return t1
 
 func (u:User) name() -> int
 entry:
@@ -4926,6 +4929,606 @@ entry:
     t1 = field_get u, value
     t2 = mul_int t0, t1
     return t2
+
+`,
+			},
+			{
+				data: `package main
+
+type User struct {
+    value int
+}
+
+func (u User) name() int {
+    x := u.value
+    return x
+}
+
+func getName(u User) int {
+    return u.name()
+}`,
+				expected: `type User struct {
+  value int
+}
+
+func getName(u:User) -> int
+entry:
+    t0 = method_get u, name
+    t1 = call_method t0()
+    return t1
+
+func (u:User) name() -> int
+entry:
+    t0 = field_get u, value
+    x = t0
+    return x
+
+`,
+			},
+			{
+				data: `package main
+
+type Address struct {
+    city string
+}
+
+type User struct {
+    address Address
+}
+
+func f(u User) string {
+    return u.address.city
+}`,
+				expected: `type Address struct {
+  city string
+}
+
+type User struct {
+  address Address
+}
+
+func f(u:User) -> string
+entry:
+    t0 = field_get u, address
+    t1 = field_get t0, city
+    return t1
+
+`,
+			},
+			{
+				data: `package main
+
+type Address struct {
+    city string
+}
+
+type User struct {
+    address Address
+}
+
+func f(u User) string {
+    return u.c()
+}
+
+func (u User) c() string {
+    return u.address.city
+}`,
+				expected: `type Address struct {
+  city string
+}
+
+type User struct {
+  address Address
+}
+
+func f(u:User) -> string
+entry:
+    t0 = method_get u, c
+    t1 = call_method t0()
+    return t1
+
+func (u:User) c() -> string
+entry:
+    t0 = field_get u, address
+    t1 = field_get t0, city
+    return t1
+
+`,
+			},
+			{
+				data: `package main
+
+type Address struct {
+    city string
+}
+
+type User struct {
+    address Address
+}
+
+func f(u User) string {
+    return u.address.getCity()
+}
+
+func (a Address) getCity() string {
+    return a.city
+}`,
+				expected: `type Address struct {
+  city string
+}
+
+type User struct {
+  address Address
+}
+
+func f(u:User) -> string
+entry:
+    t0 = field_get u, address
+    t1 = method_get t0, getCity
+    t2 = call_method t1()
+    return t2
+
+func (a:Address) getCity() -> string
+entry:
+    t0 = field_get a, city
+    return t0
+
+`,
+			},
+			{
+				data: `package main
+
+type Address struct {
+    city string
+}
+
+type User struct {
+    address Address
+}
+
+func f(u User) string {
+    u.address.city = "Paris"
+    return u.address.city
+}`,
+				expected: `type Address struct {
+  city string
+}
+
+type User struct {
+  address Address
+}
+
+func f(u:User) -> string
+entry:
+    field_set u, address, city = "Paris"
+    t0 = field_get u, address
+    t1 = field_get t0, city
+    return t1
+
+`,
+			},
+			{
+				data: `package main
+
+type User struct {
+  numbers []int
+}
+
+func f(u User) {
+  for _, v := range u.numbers {}
+}`,
+				expected: `type User struct {
+  numbers []int
+}
+
+func f(u:User)
+entry:
+    t0 = field_get u, numbers
+    t1 = t0
+    t2 = const_int 0
+    t3 = len t1
+    jump range_cond_0
+
+range_cond_0:
+    t4 = lt_int t2, t3
+    branch t4, range_body_0, range_end_0
+
+range_post_0:
+    t2++
+    jump range_cond_0
+
+range_body_0:
+    v = index t1, t2
+    jump range_post_0
+
+range_end_0:
+
+`,
+			},
+			{
+				data: `package main
+
+type User struct {
+  age int
+}
+
+func println(age int) {}
+
+func f(u User) {
+  println(u.age)
+}`,
+				expected: `type User struct {
+  age int
+}
+
+func println(age:int)
+
+func f(u:User)
+entry:
+    t0 = field_get u, age
+    t1 = call println(t0)
+
+`,
+			},
+			{
+				data: `package main
+
+type User struct {
+  age int
+}
+
+func println(age int) {}
+
+func f(u User) {
+  u.age = 1
+  u.age++
+  u.age--
+  println(u.age)
+}`,
+				expected: `type User struct {
+  age int
+}
+
+func println(age:int)
+
+func f(u:User)
+entry:
+    field_set u, age = 1
+    field_set u, age += 1
+    field_set u, age -= 1
+    t0 = field_get u, age
+    t1 = call println(t0)
+
+`,
+			},
+			{
+				data: `package main
+
+type User struct {
+  name string
+  age int
+}
+
+func values() (string, int) {
+  return "John", int(25)
+}
+
+func f(u User) User {
+  u.name, u.age = values()
+  return u
+}`,
+				expected: `type User struct {
+  name string
+  age int
+}
+
+func values() -> (string, int)
+entry:
+    t0 = const_int 25
+    return "John", t0
+
+func f(u:User) -> User
+entry:
+    t0 = call values()
+    t1 = extract t0, 0
+    field_set u, name = t1
+    t2 = extract t0, 1
+    field_set u, age = t2
+    return u
+
+`,
+			},
+			{
+				data: `package main
+type Data struct {
+  key   string
+  value string
+}
+
+func f() (c Data, d Data, e string) {
+  c.key, c.value = "a", "b"
+  d.key, d.value, e = c.key, c.value, "z"
+  return
+}`,
+				expected: `type Data struct {
+  key string
+  value string
+}
+
+func f() -> (c:Data, d:Data, e:string)
+entry:
+    t0 = "a"
+    t1 = "b"
+    field_set c, key = t0
+    field_set c, value = t1
+    t2 = field_get c, key
+    t3 = t2
+    t4 = field_get c, value
+    t5 = t4
+    t6 = "z"
+    field_set d, key = t3
+    field_set d, value = t5
+    e = t6
+    return
+
+`,
+			},
+			{
+				data: `package main
+
+type Point struct {
+  x int
+  y int
+}
+
+func f(p Point) Point {
+  p.x, p.y = p.y, p.x
+  return p
+}`,
+				expected: `type Point struct {
+  x int
+  y int
+}
+
+func f(p:Point) -> Point
+entry:
+    t0 = field_get p, y
+    t1 = t0
+    t2 = field_get p, x
+    t3 = t2
+    field_set p, x = t1
+    field_set p, y = t3
+    return p
+
+`,
+			},
+			{
+				data: `package main
+
+type Point struct {
+  x int
+  y int
+}
+
+func f(p Point, a int) int {
+  p.x, a = a, p.x
+  return a
+}`,
+				expected: `type Point struct {
+  x int
+  y int
+}
+
+func f(p:Point, a:int) -> int
+entry:
+    t0 = a
+    t1 = field_get p, x
+    t2 = t1
+    field_set p, x = t0
+    a = t2
+    return a
+
+`,
+			},
+			{
+				data: `package main
+
+type User struct {
+  numbers []int
+}
+
+func (u User) getNumbers() []int {
+  return u.numbers
+}
+
+func f(u User) {
+  for _, v := range u.getNumbers() {
+  }
+}`,
+				expected: `type User struct {
+  numbers []int
+}
+
+func f(u:User)
+entry:
+    t0 = method_get u, getNumbers
+    t1 = call_method t0()
+    t2 = t1
+    t3 = const_int 0
+    t4 = len t2
+    jump range_cond_0
+
+range_cond_0:
+    t5 = lt_int t3, t4
+    branch t5, range_body_0, range_end_0
+
+range_post_0:
+    t3++
+    jump range_cond_0
+
+range_body_0:
+    v = index t2, t3
+    jump range_post_0
+
+range_end_0:
+
+func (u:User) getNumbers() -> []int
+entry:
+    t0 = field_get u, numbers
+    return t0
+
+`,
+			},
+			{
+				data: `package main
+
+type User struct {
+  age int
+}
+
+func f(u User, active bool) {
+  for active {
+    switch u.age {
+    case 1:
+      return
+    }
+    return
+  }
+}`,
+				expected: `type User struct {
+  age int
+}
+
+func f(u:User, active:bool)
+entry:
+    jump for_cond_0
+
+for_cond_0:
+    branch active, for_body_0, for_end_0
+
+for_body_0:
+    t0 = field_get u, age
+    jump switch_1_check_1
+
+switch_1_check_1:
+    t1 = eq_bool t0, 1
+    branch t1, switch_1_case_1, switch_1_end
+
+switch_1_case_1:
+    return
+
+switch_1_end:
+    return
+
+for_end_0:
+
+`,
+			},
+			{
+				data: `package main
+
+type Counter struct {
+  value int
+}
+
+type Data struct {
+  counter Counter
+}
+
+func f(d Data) int {
+  d.counter.value++
+  d.counter.value--
+  return d.counter.value
+}`,
+				expected: `type Counter struct {
+  value int
+}
+
+type Data struct {
+  counter Counter
+}
+
+func f(d:Data) -> int
+entry:
+    field_set d, counter, value += 1
+    field_set d, counter, value -= 1
+    t0 = field_get d, counter
+    t1 = field_get t0, value
+    return t1
+
+`,
+			},
+			{
+				data: `package main
+
+type User struct {
+  name string
+  age int
+}
+
+func values() (string, int) {
+  return "John", int(25)
+}
+
+func f(u User) User {
+  _, u.age = values()
+  return u
+}`,
+				expected: `type User struct {
+  name string
+  age int
+}
+
+func values() -> (string, int)
+entry:
+    t0 = const_int 25
+    return "John", t0
+
+func f(u:User) -> User
+entry:
+    t0 = call values()
+    t1 = extract t0, 1
+    field_set u, age = t1
+    return u
+
+`,
+			},
+			{
+				data: `package main
+
+type Point struct {
+  x int
+  y int
+}
+
+func (p Point) values() (int, int) {
+  return p.x, p.y
+}
+
+func f(p Point) Point {
+  p.x, p.y = p.values()
+  return p
+}`,
+				expected: `type Point struct {
+  x int
+  y int
+}
+
+func f(p:Point) -> Point
+entry:
+    t0 = method_get p, values
+    t1 = call_method t0()
+    t2 = extract t1, 0
+    field_set p, x = t2
+    t3 = extract t1, 1
+    field_set p, y = t3
+    return p
+
+func (p:Point) values() -> (int, int)
+entry:
+    t0 = field_get p, x
+    t1 = field_get p, y
+    return t0, t1
 
 `,
 			},
@@ -4973,8 +5576,9 @@ func f(u test) string {
 
 func f(u:test) -> string
 entry:
-    t0 = call_method u, foo()
-    return t0
+    t0 = method_get u, foo
+    t1 = call_method t0()
+    return t1
 
 `,
 			},
@@ -5034,6 +5638,45 @@ entry:
     t0 = field_get a, x
     t1 = -t0
     return t1
+
+`,
+			},
+			{
+				data: `package main
+
+type Provider interface {
+  getNumbers() []int
+}
+
+func f(p Provider) {
+  for _, v := range p.getNumbers() {}
+}`,
+				expected: `type Provider interface {
+  getNumbers() -> []int
+}
+
+func f(p:Provider)
+entry:
+    t0 = method_get p, getNumbers
+    t1 = call_method t0()
+    t2 = t1
+    t3 = const_int 0
+    t4 = len t2
+    jump range_cond_0
+
+range_cond_0:
+    t5 = lt_int t3, t4
+    branch t5, range_body_0, range_end_0
+
+range_post_0:
+    t3++
+    jump range_cond_0
+
+range_body_0:
+    v = index t2, t3
+    jump range_post_0
+
+range_end_0:
 
 `,
 			},
