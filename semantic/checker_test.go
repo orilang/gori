@@ -2319,6 +2319,148 @@ func f(first bool) (x int, y int, z int) {
 }
 `,
 			},
+			{
+				err: true,
+				data: `package main
+func x(a int) (b int) {
+  for {
+    switch a {
+      case int(1):
+        continue
+      case int(2):
+        continue
+      case int(3):
+        continue
+      case int(5):
+        continue
+    }
+  }
+  return int(1)
+}
+`,
+			},
+			{
+				err: true,
+				data: `package main
+func x(a int) (b int) {
+  b = a
+  for {
+    switch a {
+      case int(1):
+        return
+      case int(2):
+        return
+      case int(3):
+        return
+      case int(5):
+        return
+    }
+  }
+  return int(1)
+}
+`,
+			},
+			{
+				err: true,
+				data: `package main
+func x(a int) (b int) {
+  for {
+    switch a {
+      case int(1):
+        b = a
+      case int(2):
+        fallthrough
+      case int(3):
+        continue
+      case int(5):
+        return a
+      case 8:
+        break
+    }
+  }
+  return int(1)
+}
+`,
+			},
+			{
+				err: true,
+				data: `package main
+func x(a int) (b int) {
+  for {
+    switch a {
+      case int(1):
+        b = a
+      case int(2):
+        fallthrough
+      case int(3):
+        continue
+      case int(5):
+        return a
+    }
+  }
+  return int(1)
+}
+`,
+			},
+			{
+				err: true,
+				data: `package main
+func x(a int) (b int) {
+  for {
+    switch a {
+      case int(1):
+        b = a
+      case int(2):
+        fallthrough
+      case int(3):
+        continue
+      case int(5):
+        return a
+    }
+  }
+  return int(1)
+}
+`,
+			},
+			{
+				err: true,
+				data: `package main
+func f(x int) int {
+  for {
+    switch x {
+    case 1:
+      return x
+    default:
+      return x
+    }
+  }
+
+  return int(0)
+}
+`,
+			},
+			{
+				err: true,
+				data: `package main
+func x(a int) (b int) {
+  for {
+    switch a {
+      case int(1):
+        b = a
+      case int(2):
+        fallthrough
+      case int(3):
+        continue
+      case int(5):
+        return a
+      case 8:
+        b = a * a
+    }
+  }
+  return int(1)
+}
+`,
+			},
 		}
 
 		for i, tc := range tests {

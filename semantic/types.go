@@ -201,6 +201,10 @@ const (
 	// Used in infinite for statement and within if statement
 	// when both then and else continues
 	flowBothIfContinuesInfFor
+
+	// Used in infinite for statement and within if statement
+	// when no break has been found
+	flowInfForNoBreakFound
 )
 
 type stmtInfo struct {

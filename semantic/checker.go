@@ -1379,8 +1379,10 @@ func (c *Checker) checkBlockStmt(block *ast.BlockStmt, returnInputVarsInitialize
 		bStmt []Stmt
 	)
 	flow := flowFallsThrough
+	flowInfFor := flowFallsThrough
+	flowInfForIndex := 0
 	for i, stmt := range block.Stmts {
-		if flow == flowReturns || flow == flowBothIfContinuesInfFor {
+		if flow == flowReturns || flow == flowBothIfContinuesInfFor || flowInfFor == flowInfForNoBreakFound {
 			c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unreachable code at %d:%d-%d", stmt.Start().Line, stmt.Start().Column, stmt.End().Column)})
 			return
 		}
@@ -1416,9 +1418,16 @@ func (c *Checker) checkBlockStmt(block *ast.BlockStmt, returnInputVarsInitialize
 			switch cStmt.returnFlowResult {
 			case flowBothIfContinuesInfFor:
 				flow = flowBothIfContinuesInfFor
+			case flowInfForNoBreakFound:
+				flow = flowFallsThrough
+				flowInfFor = flowInfForNoBreakFound
+				flowInfForIndex = i
 			case flowReturns:
 				flow = flowReturns
 			}
+		}
+		if i > flowInfForIndex {
+			flowInfFor = flowFallsThrough
 		}
 	}
 
@@ -2764,7 +2773,11 @@ func (c *Checker) checkForStmt(stmt *ast.ForStmt, returnInputVarsInitialized []s
 				return
 			}
 
-			st.returnFlowResult = bodyStmt.returnFlowResult
+			if bodyStmt.returnFlowResult == flowFallsThrough {
+				st.returnFlowResult = flowInfForNoBreakFound
+			} else {
+				st.returnFlowResult = bodyStmt.returnFlowResult
+			}
 			st.returnedInputVarsInitialized = slices.Clone(returnInputVarsInitialized)
 			return
 		}
@@ -3443,6 +3456,13 @@ func (c *Checker) checkFallThroughStmt(stmt *ast.FallThroughStmt) {
 
 // checkBreakStmt produces an error when not into for loop statement
 func (c *Checker) checkBreakStmt(stmt *ast.BreakStmt, returnInputVarsInitialized []string) []string {
+	// In C or Go, break in switch case breaks the switch only (even in a for loop)
+	// As the switch case already breaks, there is NO NEED for a break statement
+	if c.inSwitchCase {
+		c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("break is forbidden inside switch statement at %d:%d", stmt.Start().Line, stmt.End().Line)})
+		return nil
+	}
+
 	if c.loopDepth == 0 {
 		c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("break is forbidden outside of a loop at %d:%d", stmt.Start().Line, stmt.End().Line)})
 		return nil
