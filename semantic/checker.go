@@ -2713,17 +2713,20 @@ func (c *Checker) checkForStmt(stmt *ast.ForStmt, returnInputVarsInitialized []s
 	oldscope := c.scope
 	oldBreakFound := c.breakFound
 	oldInfiniteForStmt := c.infiniteForStmt
+	oldInSwitchCase := c.inSwitchCase
 	oldBreakInputVarsInitialized := slices.Clone(c.breakInputVarsInitialized)
 	defer func() {
 		c.loopDepth = oldLoopDepth
 		c.scope = oldscope
 		c.breakFound = oldBreakFound
 		c.infiniteForStmt = oldInfiniteForStmt
+		c.inSwitchCase = oldInSwitchCase
 		c.breakInputVarsInitialized = oldBreakInputVarsInitialized
 	}()
 
 	c.scope = NewScope(c.scope)
 	c.breakFound = false
+	c.inSwitchCase = false
 
 	var initStmt, bodyStmt stmtInfo
 	var forStmt ForStmt
