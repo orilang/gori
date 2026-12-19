@@ -1594,6 +1594,28 @@ func x() int {
 `,
 			},
 			{
+				data: `package main
+func x() (b int) {
+  for a := int(0);a<10;a+=1 {
+    switch a {
+      case int(1):
+        for {
+          break
+        }
+      case int(2):
+        fallthrough
+      case int(3):
+        continue
+      case int(5):
+        return a
+      case 8:
+    }
+  }
+  return int(1)
+}
+`,
+			},
+			{
 				err: true,
 				data: `package main
 func x(ok bool) (a int) {
