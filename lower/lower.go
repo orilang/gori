@@ -626,30 +626,13 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 			}
 		}
 
-		// When switch breaks, it MUST exit to switch_xx_end
-		// This is very important espacially in a for loop
-		// as it must NOT exit the loop but only the switch.
-		// This is a C convention and almost programing languages follows
-		// this pattern.
-		oldBreaks := config.breaks
-		config.breaks = &ir.Jump{
-			Name:     fmt.Sprintf("switch_%d_end", labelIndex),
-			NoSuffix: true,
-		}
-		defer func() {
-			config.breaks = oldBreaks
-		}()
-
-		post := func(body []semantic.Stmt, next next) (flowTerminates, fallsThrough, breaks bool) {
+		post := func(body []semantic.Stmt, next next) (flowTerminates, fallsThrough bool) {
 			for _, st := range body {
 				if isFallingThroughStmt([]semantic.Stmt{st}) {
 					fallsThrough = true
 				} else {
 					result := l.lowerStmt(st, config)
 					flowTerminates = result.flowTerminates
-					if result.breaks {
-						breaks = true
-					}
 				}
 			}
 
@@ -670,7 +653,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 			return
 		}
 
-		var breaks bool
+		// var breaks bool
 		flowTerminates := true
 		for _, sc := range swCases {
 			lb := &ir.Label{
@@ -682,17 +665,13 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 			}
 			l.instructions = append(l.instructions, lb)
 
-			result, fallsThrough, hasBreakStmt := post(sc.body, sc.next)
-			if hasBreakStmt {
-				breaks = true
-			}
+			result, fallsThrough := post(sc.body, sc.next)
 
 			if !fallsThrough {
 				flowTerminates = flowTerminates && result
 			}
 		}
 
-		data.breaks = breaks
 		data.flowTerminates = hasDefault && flowTerminates
 		if !data.flowTerminates {
 			l.instructions = append(l.instructions, &ir.Label{
