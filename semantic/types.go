@@ -269,7 +269,8 @@ type structHasDefaults struct {
 }
 
 type resolvedSymbolConfig struct {
-	fromFunc                bool
+	isFunc                  bool
+	isMethod                bool
 	isMultiValue            bool
 	isStructFieldAssignment bool
 }

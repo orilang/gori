@@ -906,14 +906,14 @@ func (c *Checker) checkExpr(expr ast.Expr, config exprConfig) (Type, Expr) {
 					}
 					selx.X = selExpr
 					selx.Selector = sel.Selector.Value
-					ce.FromFunc = isMethod
+					ce.IsMethod = isMethod
 					for k, v := range method.FuncType.Params {
 						x, argExpr := c.checkExprInCurrentMode(t.Args[k], exprConfig{})
 						if !IsAssignableTo(v.Type, x) {
 							c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("cannot assign value of type %q to const of type %q at %d:%d-%d", stringifyType(v.Type), stringifyType(x), t.LParen.Line, t.LParen.Column, t.RParen.Column)})
 							return TInvalid, nil
 						}
-						ce.Args = append(ce.Args, argExpr)
+						selx.Args = append(selx.Args, argExpr)
 					}
 					ce.Callee = &selx
 					ce.CalleeType = method
@@ -966,7 +966,7 @@ func (c *Checker) checkExpr(expr ast.Expr, config exprConfig) (Type, Expr) {
 			return TInvalid, nil
 		}
 
-		ce.FromFunc = ok
+		ce.IsFunc = ok
 		for k, v := range fn.FuncType.Params {
 			x, argExpr := c.checkExprInCurrentMode(t.Args[k], exprConfig{})
 			if !IsAssignableTo(v.Type, x) {
@@ -1240,7 +1240,7 @@ func (c *Checker) checkFuncBody(fn *ast.FuncDecl) {
 
 	fd := &FuncDecl{
 		Name:    sym.Name,
-		Symbol:  resolvedSymbol(sym, resolvedSymbolConfig{fromFunc: true, isMultiValue: len(fnType.FuncType.Results) > 1}),
+		Symbol:  resolvedSymbol(sym, resolvedSymbolConfig{isFunc: true, isMultiValue: len(fnType.FuncType.Results) > 1}),
 		Params:  fnType.FuncType.Params,
 		Results: fnType.FuncType.Results,
 	}
@@ -1338,14 +1338,14 @@ func (c *Checker) checkMethodBody(fn *ast.FuncDecl) {
 
 	rcv := &Receiver{
 		Name:    fn.Receiver.Name.Value,
-		Symbol:  resolvedSymbol(symr, resolvedSymbolConfig{fromFunc: true, isMultiValue: len(method.FuncType.Results) > 1}),
+		Symbol:  resolvedSymbol(symr, resolvedSymbolConfig{isMethod: true, isMultiValue: len(method.FuncType.Results) > 1}),
 		Type:    recvType,
 		RawType: fn.Receiver.RawType,
 	}
 
 	fd := &FuncDecl{
 		Name:     fn.Name.Value,
-		Symbol:   resolvedSymbol(c.pkgScope.Lookup(fn.Name.Value), resolvedSymbolConfig{fromFunc: true, isMultiValue: len(method.FuncType.Results) > 1}),
+		Symbol:   resolvedSymbol(c.pkgScope.Lookup(fn.Name.Value), resolvedSymbolConfig{isMethod: true, isMultiValue: len(method.FuncType.Results) > 1}),
 		Receiver: rcv,
 		Params:   method.FuncType.Params,
 		Results:  method.FuncType.Results,
@@ -1654,12 +1654,12 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 			fm     *FuncMethod
 			isFunc bool
 		)
-		fn, fromFunc := valueExpr.(*CallExpr)
-		if fromFunc {
+		fn, isCallExpr := valueExpr.(*CallExpr)
+		if isCallExpr {
 			fm, isFunc = fn.CalleeType.(*FuncMethod)
 		}
-		isValidCall := fromFunc && fn.FromFunc && isFunc
-		isMultiValueCall := fromFunc && fn.FromFunc && isFunc && fn.ReturnedValueCount > 1
+		isValidCall := isCallExpr && (fn.IsFunc || fn.IsMethod) && isFunc
+		isMultiValueCall := isCallExpr && (fn.IsFunc || fn.IsMethod) && isFunc && fn.ReturnedValueCount > 1
 		if isMultiValueCall {
 			if len(fm.FuncType.Results) > 1 && len(decl.Right) > 1 {
 				c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("multiple assignments with multiple funcs return values are forbidden, expected 1 value type, got %d at %d:%d-%d", len(fm.FuncType.Results), decl.Start().Line, decl.Start().Column, decl.End().Column)})
@@ -1728,7 +1728,8 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 						stmt.Left = append(stmt.Left, targetExpr)
 					}
 					stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, resolvedSymbolConfig{
-						fromFunc:                isValidCall,
+						isFunc:                  isValidCall && fn.IsFunc,
+						isMethod:                isValidCall && fn.IsMethod,
 						isMultiValue:            isMultiValueCall,
 						isStructFieldAssignment: isStructFieldAssignment,
 					}))
@@ -1921,7 +1922,7 @@ func (c *Checker) checkDefineAssignStmt(decl *ast.AssignStmt) Stmt {
 		right := decl.Right[0]
 
 		valueType, valueExpr := c.checkExprInCurrentMode(right, exprConfig{})
-		fn, fromFunc := valueExpr.(*CallExpr)
+		fn, isCallExpr := valueExpr.(*CallExpr)
 		if IsInvalid(valueType) {
 			c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("expression type is invalid %q at %d:%d-%d", stringifyType(valueType), right.Start().Line, right.Start().Column, right.End().Column)})
 			return nil
@@ -1937,11 +1938,11 @@ func (c *Checker) checkDefineAssignStmt(decl *ast.AssignStmt) Stmt {
 			fm     *FuncMethod
 			isFunc bool
 		)
-		if fromFunc {
+		if isCallExpr {
 			fm, isFunc = fn.CalleeType.(*FuncMethod)
 		}
-		isValidCall := fromFunc && fn.FromFunc && isFunc
-		isMultiValueCall := fromFunc && fn.FromFunc && isFunc && fn.ReturnedValueCount > 1
+		isValidCall := isCallExpr && (fn.IsFunc || fn.IsMethod) && isFunc
+		isMultiValueCall := isCallExpr && (fn.IsFunc || fn.IsMethod) && isFunc && fn.ReturnedValueCount > 1
 		for index, left := range decl.Left {
 			x, ok := left.(*ast.IdentExpr)
 			if !ok {
@@ -2012,7 +2013,8 @@ func (c *Checker) checkDefineAssignStmt(decl *ast.AssignStmt) Stmt {
 				return nil
 			}
 			stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, resolvedSymbolConfig{
-				fromFunc:     isValidCall,
+				isFunc:       isValidCall && fn.IsFunc,
+				isMethod:     isValidCall && fn.IsMethod,
 				isMultiValue: isMultiValueCall,
 			}))
 		}
@@ -2027,7 +2029,7 @@ func (c *Checker) checkDefineAssignStmt(decl *ast.AssignStmt) Stmt {
 	stmt := &AssigmentStmt{Operator: decl.Operator.Kind}
 	for k, right := range decl.Right {
 		valueType, expr := c.checkExprInCurrentMode(right, exprConfig{})
-		fn, fromFunc := expr.(*CallExpr)
+		fn, isCallExpr := expr.(*CallExpr)
 		if IsInvalid(valueType) {
 			c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("expression type is invalid %q at %d:%d-%d", stringifyType(valueType), right.Start().Line, right.Start().Column, right.End().Column)})
 			return nil
@@ -2045,8 +2047,8 @@ func (c *Checker) checkDefineAssignStmt(decl *ast.AssignStmt) Stmt {
 			return nil
 		}
 
-		isValidCall := fromFunc && fn.FromFunc
-		isMultiValueCall := fromFunc && fn.FromFunc && fn.ReturnedValueCount > 1
+		isValidCall := isCallExpr && (fn.IsFunc || fn.IsMethod)
+		isMultiValueCall := isCallExpr && (fn.IsFunc || fn.IsMethod) && fn.ReturnedValueCount > 1
 		if isMultiValueCall {
 			c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("multiple assignments with multiple funcs return values are forbidden, expected 1 value type, got %d at %d:%d-%d", fn.ReturnedValueCount, decl.Start().Line, decl.Start().Column, decl.End().Column)})
 			return nil
@@ -2070,7 +2072,8 @@ func (c *Checker) checkDefineAssignStmt(decl *ast.AssignStmt) Stmt {
 			return nil
 		}
 		stmt.Symbol = append(stmt.Symbol, resolvedSymbol(sym, resolvedSymbolConfig{
-			fromFunc:     isValidCall,
+			isFunc:       isValidCall && fn.IsFunc,
+			isMethod:     isValidCall && fn.IsMethod,
 			isMultiValue: isMultiValueCall,
 		}))
 	}
@@ -4216,7 +4219,8 @@ func resolvedSymbol(s *Symbol, config resolvedSymbolConfig) ResolvedSymbol {
 		Kind:                    s.Kind,
 		Type:                    s.Type,
 		IsBlank:                 isBlankOrEmpty(s.Name),
-		FromFunc:                config.fromFunc,
+		IsFunc:                  config.isFunc,
+		IsMethod:                config.isMethod,
 		IsMultiValue:            config.isMultiValue,
 		IsStructFieldAssignment: config.isStructFieldAssignment,
 	}
