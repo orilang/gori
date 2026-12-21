@@ -221,7 +221,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 				}
 
 				switch {
-				case ss.FromFunc && ss.IsMultiValue:
+				case (ss.IsFunc || ss.IsMethod) && ss.IsMultiValue:
 					if ss.IsStructFieldAssignment {
 						left := l.lower(stmt.Left[k], inputConfig{})
 
@@ -1149,10 +1149,11 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 
 	case *semantic.CallExpr:
 		var args []string
-		for _, v := range expr.Args {
-			args = append(args, singleValue(l.lower(v, inputConfig{}).values))
+		if expr.IsFunc {
+			for _, v := range expr.Args {
+				args = append(args, singleValue(l.lower(v, inputConfig{}).values))
+			}
 		}
-
 		callee := l.lower(expr.Callee, inputConfig{})
 		t := fmt.Sprintf("t%d", l.tIndex)
 		l.tIndex++
@@ -1161,14 +1162,14 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 			l.instructions = append(l.instructions, &ir.CallMethod{
 				Result: t,
 				Name:   singleValue(callee.values),
-				Args:   args,
+				Args:   callee.methodArgs,
 			})
 		} else {
 			l.instructions = append(l.instructions, &ir.Call{
-				Result:   t,
-				Name:     singleValue(callee.values),
-				Args:     args,
-				FromFunc: expr.FromFunc,
+				Result: t,
+				Name:   singleValue(callee.values),
+				Args:   args,
+				IsFunc: expr.IsFunc,
 			})
 		}
 
@@ -1244,12 +1245,18 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 				X:        singleValue(ex.values),
 				Selector: expr.Selector,
 			})
+
+			data.values = append(data.values, ir.Value(t))
+			for _, v := range expr.Args {
+				data.methodArgs = append(data.methodArgs, singleValue(l.lower(v, inputConfig{}).values))
+			}
 		} else {
 			l.instructions = append(l.instructions, &ir.FieldGet{
 				Result:   t,
 				X:        singleValue(ex.values),
 				Selector: expr.Selector,
 			})
+			data.values = append(data.values, ir.Value(t))
 		}
 
 		kind, typ, ukind := l.exprTypeKind(expr.Type)
@@ -1264,7 +1271,6 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 			data.exprUnderlyingKind = ukind
 		}
 
-		data.values = append(data.values, ir.Value(t))
 		return
 
 	default:

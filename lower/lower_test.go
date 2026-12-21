@@ -5069,9 +5069,9 @@ func getName(u User) int {
 
 func getName(u:User) -> int
 entry:
-    t0 = const_int 1
-    t1 = method_get u, name
-    t2 = call_method t1(t0)
+    t0 = method_get u, name
+    t1 = const_int 1
+    t2 = call_method t0(t1)
     return t2
 
 func (u:User) name(a:int) -> int
@@ -5952,6 +5952,271 @@ range_body_0:
     jump range_post_0
 
 range_end_0:
+
+`,
+			},
+		}
+
+		for i, tc := range tests {
+			lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+			require.NoError(t, err)
+			parser := parser.New(lex.FetchTokensFromString(tc.data))
+			pr := parser.ParseFile()
+			require.Equal(t, 0, len(parser.Errors))
+			check := semantic.NewChecker()
+
+			spr, diagnostics := check.Check(pr)
+			require.Equal(t, false, diagnostics.HasErrors())
+			var l *Lower
+			if i == 0 {
+				l = NewLower(true)
+			} else {
+				l = NewLower(false)
+			}
+			lir, ldiagnostics := l.Lower(spr)
+			require.Equal(t, false, ldiagnostics.HasErrors())
+
+			assert.Equal(t, tc.expected, dump(lir), i)
+		}
+	})
+
+	t.Run("x9", func(t *testing.T) {
+		tests := []struct {
+			data     string
+			expected string
+		}{
+			{
+				data: `package main
+
+type User struct {
+  value int
+}
+
+func trace(message string) {}
+
+func makeUser() (u User) {
+  trace("receiver")
+  u.value = int(10)
+  return
+}
+
+func nextValue() int {
+  trace("argument")
+  return int(5)
+}
+
+func (u User) process(n int) int {
+  trace("method")
+  return u.value + n
+}
+
+func f() int {
+  return makeUser().process(nextValue())
+}`,
+				expected: `type User struct {
+  value int
+}
+
+func trace(message:string)
+
+func makeUser() -> (u:User)
+entry:
+    t0 = call trace("receiver")
+    t1 = const_int 10
+    field_set u, value = t1
+    return
+
+func nextValue() -> int
+entry:
+    t0 = call trace("argument")
+    t1 = const_int 5
+    return t1
+
+func f() -> int
+entry:
+    t0 = call makeUser()
+    t1 = method_get t0, process
+    t2 = call nextValue()
+    t3 = call_method t1(t2)
+    return t3
+
+func (u:User) process(n:int) -> int
+entry:
+    t0 = call trace("method")
+    t1 = field_get u, value
+    t2 = add_int t1, n
+    return t2
+
+`,
+			},
+			{
+				data: `package main
+
+type User struct {
+  value int
+}
+
+func trace(message string) {}
+
+func makeUser(a int) (u User) {
+  trace("receiver")
+  u.value = a
+  return
+}
+
+func nextValue(n int) int {
+  trace("argument")
+  return n + int(5)
+}
+
+func (u User) process(n int, m int) int {
+  trace("method")
+  return u.value + n * m
+}
+
+func f() int {
+  return makeUser(int(1)).process(nextValue(int(2)), nextValue(int(3)))
+}`,
+				expected: `type User struct {
+  value int
+}
+
+func trace(message:string)
+
+func makeUser(a:int) -> (u:User)
+entry:
+    t0 = call trace("receiver")
+    field_set u, value = a
+    return
+
+func nextValue(n:int) -> int
+entry:
+    t0 = call trace("argument")
+    t1 = const_int 5
+    t2 = add_int n, t1
+    return t2
+
+func f() -> int
+entry:
+    t0 = const_int 1
+    t1 = call makeUser(t0)
+    t2 = method_get t1, process
+    t3 = const_int 2
+    t4 = call nextValue(t3)
+    t5 = const_int 3
+    t6 = call nextValue(t5)
+    t7 = call_method t2(t4, t6)
+    return t7
+
+func (u:User) process(n:int, m:int) -> int
+entry:
+    t0 = call trace("method")
+    t1 = field_get u, value
+    t2 = mul_int n, m
+    t3 = add_int t1, t2
+    return t3
+
+`,
+			},
+			{
+				data: `package main
+
+type User struct {
+  value int
+}
+
+func trace(message string) {}
+
+func nextValue(n int) int {
+  trace("argument")
+  return n + int(5)
+}
+
+func (u User) process(n int, m int) int {
+  trace("method")
+  return u.value + n * m
+}
+
+func f(u User, v User) int {
+  return u.process(
+    v.process(int(2), int(3)),
+    nextValue(int(4))
+  )
+}`,
+				expected: `type User struct {
+  value int
+}
+
+func trace(message:string)
+
+func nextValue(n:int) -> int
+entry:
+    t0 = call trace("argument")
+    t1 = const_int 5
+    t2 = add_int n, t1
+    return t2
+
+func f(u:User, v:User) -> int
+entry:
+    t0 = method_get u, process
+    t1 = method_get v, process
+    t2 = const_int 2
+    t3 = const_int 3
+    t4 = call_method t1(t2, t3)
+    t5 = const_int 4
+    t6 = call nextValue(t5)
+    t7 = call_method t0(t4, t6)
+    return t7
+
+func (u:User) process(n:int, m:int) -> int
+entry:
+    t0 = call trace("method")
+    t1 = field_get u, value
+    t2 = mul_int n, m
+    t3 = add_int t1, t2
+    return t3
+
+`,
+			},
+			{
+				data: `package main
+
+type Point struct {
+  x int
+  y int
+}
+
+func (p Point) values(n int) (int, int) {
+  return p.x + n, p.y + n
+}
+
+func f(p Point) Point {
+  p.x, p.y = p.values(int(5))
+  return p
+}`,
+				expected: `type Point struct {
+  x int
+  y int
+}
+
+func f(p:Point) -> Point
+entry:
+    t0 = method_get p, values
+    t1 = const_int 5
+    t2 = call_method t0(t1)
+    t3 = extract t2, 0
+    field_set p, x = t3
+    t4 = extract t2, 1
+    field_set p, y = t4
+    return p
+
+func (p:Point) values(n:int) -> (int, int)
+entry:
+    t0 = field_get p, x
+    t1 = add_int t0, n
+    t2 = field_get p, y
+    t3 = add_int t2, n
+    return t1, t3
 
 `,
 			},

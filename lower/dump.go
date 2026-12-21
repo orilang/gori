@@ -56,7 +56,7 @@ func (d *dumper) node(indent int, n any) {
 		d.line(indent, fmt.Sprintf("%s = const_%s %s", t.Result, t.Type, t.Value))
 
 	case *ir.Call:
-		if t.FromFunc {
+		if t.IsFunc {
 			d.line(indent, fmt.Sprintf("%s = call %s(%s)", t.Result, t.Name, strings.Join(t.Args, ", ")))
 		} else {
 			d.line(indent, fmt.Sprintf("%s = %s(%s)", t.Result, t.Name, strings.Join(t.Args, ", ")))
