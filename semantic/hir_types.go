@@ -34,7 +34,8 @@ type ResolvedSymbol struct {
 	Kind                    SymbolKind
 	Type                    Type
 	IsBlank                 bool
-	FromFunc                bool
+	IsFunc                  bool
+	IsMethod                bool
 	IsMultiValue            bool
 	IsStructFieldAssignment bool
 }
@@ -210,10 +211,12 @@ type BinaryExpr struct {
 }
 
 type CallExpr struct {
-	Callee             Expr
-	CalleeType         Type
-	Args               []Expr
-	FromFunc           bool
+	Callee     Expr
+	CalleeType Type
+	Args       []Expr
+	// FromFunc           bool
+	IsFunc             bool
+	IsMethod           bool
 	ReturnedValueCount int
 }
 
@@ -221,7 +224,8 @@ type SelectorExpr struct {
 	X                       Expr
 	Type                    Type
 	Selector                string
-	LastFieldType           Type // only used with struct field
+	LastFieldType           Type   // only used with struct field
+	Args                    []Expr // only used with IsMethod
 	IsMethod                bool
 	IsStructFieldAssignment bool
 	IsStructFieldRead       bool
