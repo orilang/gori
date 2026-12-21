@@ -65,6 +65,7 @@ type infos struct {
 	isStructFieldAssignment bool
 	isSelectorExprMethod    bool
 	structFieldAssignment   []string
+	methodArgs              []string // only used with isSelectorExprMethod
 }
 
 type forStmtKind int

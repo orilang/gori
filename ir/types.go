@@ -52,10 +52,10 @@ type Const struct {
 }
 
 type Call struct {
-	Result   string
-	Name     string
-	Args     []string
-	FromFunc bool
+	Result string
+	Name   string
+	Args   []string
+	IsFunc bool
 }
 
 type CallMethod struct {
