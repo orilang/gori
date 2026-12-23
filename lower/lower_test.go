@@ -102,7 +102,12 @@ entry:
 			spr, diagnostics := check.Check(pr)
 			require.Equal(t, false, diagnostics.HasErrors())
 
-			l := NewLower(true)
+			var l *Lower
+			if i == 0 {
+				l = NewLower(true)
+			} else {
+				l = NewLower(false)
+			}
 			lir, ldiagnostics := l.Lower(spr)
 			require.Equal(t, false, ldiagnostics.HasErrors())
 
@@ -683,7 +688,12 @@ if_else_0:
 			spr, diagnostics := check.Check(pr)
 			require.Equal(t, false, diagnostics.HasErrors())
 
-			l := NewLower(true)
+			var l *Lower
+			if i == 0 {
+				l = NewLower(true)
+			} else {
+				l = NewLower(false)
+			}
 			lir, ldiagnostics := l.Lower(spr)
 			require.Equal(t, false, ldiagnostics.HasErrors())
 
@@ -2080,7 +2090,12 @@ switch_0_end:
 			spr, diagnostics := check.Check(pr)
 			require.Equal(t, false, diagnostics.HasErrors())
 
-			l := NewLower(true)
+			var l *Lower
+			if i == 0 {
+				l = NewLower(true)
+			} else {
+				l = NewLower(false)
+			}
 			lir, ldiagnostics := l.Lower(spr)
 			require.Equal(t, false, ldiagnostics.HasErrors())
 
@@ -2601,7 +2616,12 @@ entry:
 			spr, diagnostics := check.Check(pr)
 			require.Equal(t, false, diagnostics.HasErrors())
 
-			l := NewLower(true)
+			var l *Lower
+			if i == 0 {
+				l = NewLower(true)
+			} else {
+				l = NewLower(false)
+			}
 			lir, ldiagnostics := l.Lower(spr)
 			require.Equal(t, false, ldiagnostics.HasErrors())
 
