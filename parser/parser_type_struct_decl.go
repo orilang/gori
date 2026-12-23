@@ -128,11 +128,16 @@ func (p *Parser) parseStructExpr() ast.Expr {
 
 // parseStructFieldExpr is in charge of parsing struct field
 func (p *Parser) parseStructFieldExpr() ast.StructFieldExpr {
-	name := p.expectValidIdent(token.Ident, true, "expected 'ident'")
+	name := p.expectValidIdent(token.Ident, true, "expected 'iiident'")
 	sf := ast.StructFieldExpr{
 		Key: name,
 	}
 	_ = p.expect(token.Colon, "expected ':'")
+	if p.kind() == token.Ident && p.kindNext(p.position+1) == token.LBrace {
+		sf.Value = p.parseStructExpr()
+		return sf
+	}
+
 	tok := p.peek()
 
 	if !token.IsStructExprFieldTypes(tok.Kind) {
