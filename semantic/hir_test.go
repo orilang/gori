@@ -3339,4 +3339,206 @@ func f(u User) int {
 		require.Equal(t, fn1.Params[0].Type, selx1.Type)
 		require.Equal(t, "age", sel1.Selector)
 	})
+
+	t.Run("x41", func(t *testing.T) {
+		data := `package main
+
+type User struct {
+  name string
+  age int
+}
+
+func createUser() User {
+  return User{
+    name: "John",
+    age: int(25)
+  }
+}
+`
+
+		lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+		require.NoError(t, err)
+		parser := parser.New(lex.FetchTokensFromString(data))
+		pr := parser.ParseFile()
+		require.Equal(t, 0, len(parser.Errors))
+		check := NewChecker()
+
+		program, diagnostics := check.Check(pr)
+		require.Equal(t, 0, len(diagnostics))
+		require.Equal(t, 1, len(program.Files))
+
+		pf := program.Files[0]
+		require.Equal(t, 2, len(pf.Decls))
+
+		str1, ok := pf.Decls[0].(*StructDecl)
+		require.Equal(t, true, ok)
+		require.Equal(t, "User", str1.Name)
+		require.Equal(t, 2, len(str1.Fields))
+
+		require.Equal(t, "name", str1.Fields[0].Name)
+		require.Equal(t, TString, str1.Fields[0].Type)
+		require.Equal(t, "string", str1.Fields[0].RawType)
+		require.Nil(t, str1.Fields[0].Default)
+		require.Equal(t, "", str1.Fields[0].DefaultRawType)
+
+		require.Equal(t, "age", str1.Fields[1].Name)
+		require.Equal(t, TInt, str1.Fields[1].Type)
+		require.Equal(t, "int", str1.Fields[1].RawType)
+		require.Nil(t, str1.Fields[1].Default)
+		require.Equal(t, "", str1.Fields[1].DefaultRawType)
+
+		fn1, ok := pf.Decls[1].(*FuncDecl)
+		require.Equal(t, true, ok)
+		require.Equal(t, "createUser", fn1.Name)
+		require.NotNil(t, fn1.Symbol)
+		require.Equal(t, SymFunc, fn1.Symbol.Kind)
+		require.Equal(t, 0, len(fn1.Params))
+		require.Equal(t, 1, len(fn1.Results))
+
+		require.Equal(t, "", fn1.Results[0].Name)
+		fstr1, ok := fn1.Results[0].Type.(*NamedType)
+		require.Equal(t, true, ok)
+		require.Equal(t, "User", fstr1.Name)
+
+		ustr1, ok := fstr1.UnderlyingType.(*StructType)
+		require.Equal(t, true, ok)
+		require.Equal(t, 2, len(ustr1.Fields))
+		require.Equal(t, "name", ustr1.Fields[0].Name)
+		require.Equal(t, TString, ustr1.Fields[0].Type)
+		require.Equal(t, "age", ustr1.Fields[1].Name)
+		require.Equal(t, TInt, ustr1.Fields[1].Type)
+
+		require.NotNil(t, fn1.Body)
+		require.Equal(t, 1, len(fn1.Body.Stmts))
+
+		rt1, ok := fn1.Body.Stmts[0].(*ReturnStmt)
+		require.Equal(t, true, ok)
+		require.Equal(t, 1, len(rt1.Values))
+
+		rstr1, ok := rt1.Values[0].(*StructExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, "User", rstr1.Name)
+		require.Equal(t, 2, len(rstr1.Fields))
+		require.Equal(t, "name", rstr1.Fields[0].Key)
+		require.Equal(t, "string", rstr1.Fields[0].RawType)
+
+		ste1, ok := rstr1.Fields[0].Value.(*StringLitExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, TString, ste1.Type)
+		require.Equal(t, `"John"`, ste1.Value)
+
+		require.Equal(t, "age", rstr1.Fields[1].Key)
+		require.Equal(t, "int", rstr1.Fields[1].RawType)
+		ce1, ok := rstr1.Fields[1].Value.(*ConversionExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, TInt, ce1.To)
+		lit, ok := ce1.Value.(*IntLitExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, TInt, lit.Type)
+		require.Equal(t, "25", lit.Value)
+	})
+
+	t.Run("x42", func(t *testing.T) {
+		data := `package main
+
+type User struct {
+  name string
+  age int = int(20)
+}
+
+func createUser() User {
+  return User{
+    name: "John"
+  }
+}
+`
+
+		lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+		require.NoError(t, err)
+		parser := parser.New(lex.FetchTokensFromString(data))
+		pr := parser.ParseFile()
+		require.Equal(t, 0, len(parser.Errors))
+		check := NewChecker()
+
+		program, diagnostics := check.Check(pr)
+		require.Equal(t, 0, len(diagnostics))
+		require.Equal(t, 1, len(program.Files))
+
+		pf := program.Files[0]
+		require.Equal(t, 2, len(pf.Decls))
+
+		str1, ok := pf.Decls[0].(*StructDecl)
+		require.Equal(t, true, ok)
+		require.Equal(t, "User", str1.Name)
+		require.Equal(t, 2, len(str1.Fields))
+
+		require.Equal(t, "name", str1.Fields[0].Name)
+		require.Equal(t, TString, str1.Fields[0].Type)
+		require.Equal(t, "string", str1.Fields[0].RawType)
+		require.Nil(t, str1.Fields[0].Default)
+		require.Equal(t, "", str1.Fields[0].DefaultRawType)
+
+		require.Equal(t, "age", str1.Fields[1].Name)
+		require.Equal(t, TInt, str1.Fields[1].Type)
+		require.Equal(t, "int", str1.Fields[1].RawType)
+		require.NotNil(t, str1.Fields[1].Default)
+
+		sce1, ok := str1.Fields[1].Default.(*ConversionExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, TInt, sce1.To)
+		slit1, ok := sce1.Value.(*IntLitExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, TInt, slit1.Type)
+		require.Equal(t, "20", slit1.Value)
+		require.Equal(t, "int(20)", str1.Fields[1].DefaultRawType)
+
+		fn1, ok := pf.Decls[1].(*FuncDecl)
+		require.Equal(t, true, ok)
+		require.Equal(t, "createUser", fn1.Name)
+		require.NotNil(t, fn1.Symbol)
+		require.Equal(t, SymFunc, fn1.Symbol.Kind)
+		require.Equal(t, 0, len(fn1.Params))
+		require.Equal(t, 1, len(fn1.Results))
+
+		require.Equal(t, "", fn1.Results[0].Name)
+		fstr1, ok := fn1.Results[0].Type.(*NamedType)
+		require.Equal(t, true, ok)
+		require.Equal(t, "User", fstr1.Name)
+
+		ustr1, ok := fstr1.UnderlyingType.(*StructType)
+		require.Equal(t, true, ok)
+		require.Equal(t, 2, len(ustr1.Fields))
+		require.Equal(t, "name", ustr1.Fields[0].Name)
+		require.Equal(t, TString, ustr1.Fields[0].Type)
+		require.Equal(t, "age", ustr1.Fields[1].Name)
+		require.Equal(t, TInt, ustr1.Fields[1].Type)
+
+		require.NotNil(t, fn1.Body)
+		require.Equal(t, 1, len(fn1.Body.Stmts))
+
+		rt1, ok := fn1.Body.Stmts[0].(*ReturnStmt)
+		require.Equal(t, true, ok)
+		require.Equal(t, 1, len(rt1.Values))
+
+		rstr1, ok := rt1.Values[0].(*StructExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, "User", rstr1.Name)
+		require.Equal(t, 2, len(rstr1.Fields))
+		require.Equal(t, "name", rstr1.Fields[0].Key)
+		require.Equal(t, "string", rstr1.Fields[0].RawType)
+
+		ste1, ok := rstr1.Fields[0].Value.(*StringLitExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, TString, ste1.Type)
+		require.Equal(t, `"John"`, ste1.Value)
+
+		sce2, ok := str1.Fields[1].Default.(*ConversionExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, TInt, sce2.To)
+		slit2, ok := sce2.Value.(*IntLitExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, TInt, slit2.Type)
+		require.Equal(t, "20", slit2.Value)
+		require.Equal(t, "int(20)", str1.Fields[1].DefaultRawType)
+	})
 }

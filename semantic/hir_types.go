@@ -258,6 +258,21 @@ type MultiValueExpr struct {
 	Values []Expr
 }
 
+type StructExpr struct {
+	Name   string
+	Symbol ResolvedSymbol
+	Fields []StructFieldExpr
+}
+
+type StructFieldExpr struct {
+	Key            string
+	Type           Type
+	RawType        string
+	Value          Expr
+	Default        Expr
+	DefaultRawType string
+}
+
 type ForStmt struct {
 	Init      Stmt
 	Condition Expr
