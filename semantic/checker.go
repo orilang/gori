@@ -360,9 +360,7 @@ func (c *Checker) resolveTypeDecls() {
 			et.Variants = variants
 
 			x := &EnumDecl{Name: name, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{})}
-			for _, v := range variants {
-				x.Variants = append(x.Variants, v)
-			}
+			x.Variants = append(x.Variants, variants...)
 			c.program.Files[c.programFileIndex].Decls = append(c.program.Files[c.programFileIndex].Decls, x)
 
 		case *ast.SumDecl:
@@ -372,9 +370,7 @@ func (c *Checker) resolveTypeDecls() {
 			st.Variants = variants
 
 			x := &SumDecl{Name: name, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{})}
-			for _, v := range variants {
-				x.Variants = append(x.Variants, v)
-			}
+			x.Variants = append(x.Variants, variants...)
 			c.program.Files[c.programFileIndex].Decls = append(c.program.Files[c.programFileIndex].Decls, x)
 		}
 	}
@@ -2334,9 +2330,7 @@ func (c *Checker) checkEnumDecl(decl *ast.EnumDecl) Decl {
 	}
 
 	ed := &EnumDecl{Name: decl.Name.Value, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{})}
-	for _, v := range variants {
-		ed.Variants = append(ed.Variants, v)
-	}
+	ed.Variants = append(ed.Variants, variants...)
 
 	return ed
 }
@@ -2363,9 +2357,7 @@ func (c *Checker) checkSumDecl(decl *ast.SumDecl) Decl {
 	}
 
 	sd := &SumDecl{Name: decl.Name.Value, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{})}
-	for _, v := range variants {
-		sd.Variants = append(sd.Variants, v)
-	}
+	sd.Variants = append(sd.Variants, variants...)
 
 	return sd
 }
