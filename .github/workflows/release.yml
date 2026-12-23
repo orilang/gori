@@ -14,9 +14,9 @@ jobs:
     strategy:
       matrix:
         go:
-          - "1.27.1"
+          - "1.27.5"
     env:
-      GOLANGCI_LINT_VERSION: 2.13.2 # https://github.com/golangci/golangci-lint/releases
+      GOLANGCI_LINT_VERSION: 2.16.0 # https://github.com/golangci/golangci-lint/releases
     steps:
       - uses: actions/checkout@v7 # https://github.com/actions/checkout/releases
 
