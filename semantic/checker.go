@@ -602,6 +602,8 @@ func (c *Checker) resolveStructTypeDefaultValues() {
 											if sd, ok := pgr.(*StructDecl); ok && sd.Name == name && sd.Symbol == resolvedSymbol(sym, resolvedSymbolConfig{}) {
 												sd.Fields[index].Default = expr
 												sd.Fields[index].DefaultRawType = field.DefaultRawType
+												st.Fields[index].Default = expr
+												st.Fields[index].DefaultRawType = field.DefaultRawType
 											}
 										}
 									}
@@ -1105,6 +1107,7 @@ func (c *Checker) checkExpr(expr ast.Expr, config exprConfig) (Type, Expr) {
 			return TInvalid, nil
 		}
 
+		structExpr := &StructExpr{Name: t.Name.Value, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{})}
 		if len(st.Fields) != len(t.Fields) {
 			if shd := c.isStructHasDefaults(st.Decl, t, st); len(shd.defaults) > 0 {
 				if shd.hasErrors {
@@ -1112,16 +1115,33 @@ func (c *Checker) checkExpr(expr ast.Expr, config exprConfig) (Type, Expr) {
 				}
 
 				for _, v := range t.Fields {
-					ftyp, _ := c.checkExprInCurrentMode(v.Value, exprConfig{})
-					styp, _, _ := lookupStructField(st, v.Key.Value)
+					ftyp, fexpr := c.checkExprInCurrentMode(v.Value, exprConfig{})
+					styp, _, index := lookupStructField(st, v.Key.Value)
 					if !IsAssignableTo(styp, ftyp) {
 						c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("invalid field %q type in struct %q, expected %q, got %q at %d:%d-%d", v.Key.Value, t.Name.Value, stringifyType(styp), stringifyType(ftyp), v.Value.Start().Line, v.Value.Start().Column, v.Value.End().Column)})
 						return TInvalid, nil
 					}
+
+					structExpr.Fields = append(structExpr.Fields, StructFieldExpr{
+						Key:     v.Key.Value,
+						Type:    ftyp,
+						RawType: st.Fields[index].RawType,
+						Value:   fexpr,
+					})
+				}
+
+				for _, v := range shd.defaults {
+					styp, _, index := lookupStructField(st, v.Name.Value)
+					structExpr.Fields = append(structExpr.Fields, StructFieldExpr{
+						Key:     v.Name.Value,
+						Type:    styp,
+						RawType: st.Fields[index].RawType,
+						Value:   st.Fields[index].Default,
+					})
 				}
 
 				if len(shd.notSupplied) == 0 {
-					return sym.Type, nil
+					return sym.Type, structExpr
 				}
 			}
 
@@ -1136,8 +1156,8 @@ func (c *Checker) checkExpr(expr ast.Expr, config exprConfig) (Type, Expr) {
 				return TInvalid, nil
 			}
 
-			ftyp, _ := c.checkExprInCurrentMode(v.Value, exprConfig{})
-			styp, sok, _ := lookupStructField(st, v.Key.Value)
+			ftyp, fexpr := c.checkExprInCurrentMode(v.Value, exprConfig{})
+			styp, sok, index := lookupStructField(st, v.Key.Value)
 			if !sok {
 				c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unknown field %q in struct %q at %d:%d", v.Key.Value, t.Name.Value, v.Key.Line, v.Key.Column)})
 				return TInvalid, nil
@@ -1148,10 +1168,17 @@ func (c *Checker) checkExpr(expr ast.Expr, config exprConfig) (Type, Expr) {
 				return TInvalid, nil
 			}
 
+			structExpr.Fields = append(structExpr.Fields, StructFieldExpr{
+				Key:     v.Key.Value,
+				Type:    ftyp,
+				RawType: st.Fields[index].RawType,
+				Value:   fexpr,
+			})
+
 			seen[v.Key.Value] = true
 		}
 
-		return sym.Type, nil
+		return sym.Type, structExpr
 
 	default:
 		c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unsupported expression %#v", expr)})

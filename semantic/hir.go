@@ -25,6 +25,7 @@ func (*SliceExpr) exprNode()      {}
 func (*IndexExpr) exprNode()      {}
 func (*MakeExpr) exprNode()       {}
 func (*MultiValueExpr) exprNode() {}
+func (*StructExpr) exprNode()     {}
 
 func (*DeclStmt) stmtNode()        {}
 func (*ExprStmt) stmtNode()        {}
