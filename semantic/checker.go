@@ -572,7 +572,7 @@ func (c *Checker) resolveStructFields(fields []*ast.FieldDecl, checkFieldsDefaul
 		}
 
 		if checkFieldsDefaults {
-			if field.Eq != nil && field.Default != nil {
+			if field.Default != nil {
 				_, valueExpr := c.resolveStructTypeDefaultValue(targetType, field)
 				st.Default = valueExpr
 				st.DefaultRawType = field.DefaultRawType
@@ -595,7 +595,7 @@ func (c *Checker) resolveStructTypeDefaultValues() {
 				if nt, nok := sym.Type.(*NamedType); nok {
 					if st, stok := UnwrapNamed(nt).(*StructType); stok {
 						for _, field := range sd.Fields {
-							if field.Eq != nil && field.Default != nil {
+							if field.Default != nil {
 								if styp, sok, index := lookupStructField(st, field.Name.Value); sok {
 									if _, expr := c.resolveStructTypeDefaultValue(styp, field); expr != nil {
 										for _, pgr := range c.program.Files[c.programFileIndex].Decls {
@@ -4348,7 +4348,7 @@ func (c *Checker) isStructHasDefaults(decl ast.Decl, expr *ast.StructExpr, typ *
 		)
 
 		for _, v := range st.Fields {
-			if v.Eq != nil && v.Default != nil {
+			if v.Default != nil {
 				shd.defaults = append(shd.defaults, v)
 			} else {
 				noDefaults = append(noDefaults, v)

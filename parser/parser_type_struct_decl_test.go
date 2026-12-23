@@ -238,9 +238,9 @@ type test struct{x int = 5}
      NamedType
       Ident: "int" @3:20 (kind=12)
      RawType: "int"
-    Eq: "=" @3:24 (kind=49)
-    IntLitExpr
-     Value: "5" @3:26 (kind=4)
+    Default:
+     IntLitExpr
+      Value: "5" @3:26 (kind=4)
      RawType: "5"
    RBrace: "}" @3:27 (kind=42)
 `
@@ -276,18 +276,18 @@ type test struct{
      NamedType
       Ident: "int" @4:5 (kind=12)
      RawType: "int"
-    Eq: "=" @4:9 (kind=49)
-    IntLitExpr
-     Value: "5" @4:11 (kind=4)
+    Default:
+     IntLitExpr
+      Value: "5" @4:11 (kind=4)
      RawType: "5"
     Name: "y" @5:3 (kind=3)
     Type:
      NamedType
       Ident: "int" @5:5 (kind=12)
      RawType: "int"
-    Eq: "=" @5:9 (kind=49)
-    IntLitExpr
-     Value: "5" @5:11 (kind=4)
+    Default:
+     IntLitExpr
+      Value: "5" @5:11 (kind=4)
      RawType: "5"
     Name: "a" @6:2 (kind=3)
     Type:
@@ -341,18 +341,18 @@ type test struct{
      NamedType
       Ident: "int" @4:5 (kind=12)
      RawType: "int"
-    Eq: "=" @4:9 (kind=49)
-    CallExpr
-     Callee
-      IdentExpr
-       Name: "join" @4:11 (kind=3)
-     LParen: "(" @4:15 (kind=39)
-     Args:
-      IdentExpr
-       Name: "a" @4:16 (kind=3)
-      IdentExpr
-       Name: "b" @4:19 (kind=3)
-     RParen: ")" @4:20 (kind=40)
+    Default:
+     CallExpr
+      Callee
+       IdentExpr
+        Name: "join" @4:11 (kind=3)
+      LParen: "(" @4:15 (kind=39)
+      Args:
+       IdentExpr
+        Name: "a" @4:16 (kind=3)
+       IdentExpr
+        Name: "b" @4:19 (kind=3)
+      RParen: ")" @4:20 (kind=40)
      RawType: "join(a, b)"
    RBrace: "}" @5:1 (kind=42)
 `
@@ -758,31 +758,31 @@ func f(p User) string {
        NamedType
         Ident: "string" @4:16 (kind=24)
      RawType: "map[string]string"
-    Eq: "=" @4:23 (kind=49)
-    MakeExpr:
-     Make: "make" @4:25 (kind=3)
-     LParen: "(" @4:29 (kind=39)
-     MapType:
-      Map: "map" @4:30 (kind=79)
-      LBracket: "[" @4:33 (kind=43)
-      KeyType:
-       NamedType
-        Ident: "string" @4:34 (kind=24)
-      RBracket: "]" @4:40 (kind=44)
-      ValueType:
-       NamedType
-        Ident: "string" @4:41 (kind=24)
-     Size:
-      CallExpr
-       Callee
-        IdentExpr
-         Name: "uint" @4:49 (kind=3)
-       LParen: "(" @4:53 (kind=39)
-       Args:
-        IntLitExpr
-         Value: "10" @4:54 (kind=4)
-       RParen: ")" @4:56 (kind=40)
-     RParen: ")" @4:57 (kind=40)
+    Default:
+     MakeExpr:
+      Make: "make" @4:25 (kind=3)
+      LParen: "(" @4:29 (kind=39)
+      MapType:
+       Map: "map" @4:30 (kind=79)
+       LBracket: "[" @4:33 (kind=43)
+       KeyType:
+        NamedType
+         Ident: "string" @4:34 (kind=24)
+       RBracket: "]" @4:40 (kind=44)
+       ValueType:
+        NamedType
+         Ident: "string" @4:41 (kind=24)
+      Size:
+       CallExpr
+        Callee
+         IdentExpr
+          Name: "uint" @4:49 (kind=3)
+        LParen: "(" @4:53 (kind=39)
+        Args:
+         IntLitExpr
+          Value: "10" @4:54 (kind=4)
+        RParen: ")" @4:56 (kind=40)
+      RParen: ")" @4:57 (kind=40)
      RawType: "make(map[string]string, uint(10))"
    RBrace: "}" @5:1 (kind=42)
   FuncDecl
@@ -855,17 +855,17 @@ func f(p User) string {
       NamedType
        Ident: "string" @4:7 (kind=24)
      RawType: "[]string"
-    Eq: "=" @4:14 (kind=49)
-    SliceType:
-     LBracket: "[" @4:16 (kind=43)
-     RBracket: "]" @4:17 (kind=44)
-     NamedType
-      Ident: "string" @4:18 (kind=24)
-     LBrace: "{" @4:24 (kind=41)
-      Elements
-       StringLitExpr
-        Value: "a" @4:25 (kind=6)
-      RBrace: "}" @4:28 (kind=42)
+    Default:
+     SliceType:
+      LBracket: "[" @4:16 (kind=43)
+      RBracket: "]" @4:17 (kind=44)
+      NamedType
+       Ident: "string" @4:18 (kind=24)
+      LBrace: "{" @4:24 (kind=41)
+       Elements
+        StringLitExpr
+         Value: "a" @4:25 (kind=6)
+       RBrace: "}" @4:28 (kind=42)
      RawType: "[]string{\"a\"}"
    RBrace: "}" @5:1 (kind=42)
   FuncDecl
@@ -939,17 +939,17 @@ func f() string {
       NamedType
        Ident: "string" @4:7 (kind=24)
      RawType: "[]string"
-    Eq: "=" @4:14 (kind=49)
-    SliceType:
-     LBracket: "[" @4:16 (kind=43)
-     RBracket: "]" @4:17 (kind=44)
-     NamedType
-      Ident: "string" @4:18 (kind=24)
-     LBrace: "{" @4:24 (kind=41)
-      Elements
-       StringLitExpr
-        Value: "a" @4:25 (kind=6)
-      RBrace: "}" @4:28 (kind=42)
+    Default:
+     SliceType:
+      LBracket: "[" @4:16 (kind=43)
+      RBracket: "]" @4:17 (kind=44)
+      NamedType
+       Ident: "string" @4:18 (kind=24)
+      LBrace: "{" @4:24 (kind=41)
+       Elements
+        StringLitExpr
+         Value: "a" @4:25 (kind=6)
+       RBrace: "}" @4:28 (kind=42)
      RawType: "[]string{\"a\"}"
    RBrace: "}" @5:1 (kind=42)
   FuncDecl

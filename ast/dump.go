@@ -357,9 +357,9 @@ func (d *dumper) node(indent int, n any) {
 				d.line(indent+2, "Type:")
 				d.typ(indent+3, f.Type)
 				d.kvr(indent+3, "RawType", f.RawType)
-				if f.Eq != nil {
-					d.kv(indent+2, "Eq", *f.Eq)
-					d.expr(indent+2, f.Default)
+				if f.Default != nil {
+					d.line(indent+2, "Default:")
+					d.expr(indent+3, f.Default)
 					d.kvr(indent+3, "RawType", f.DefaultRawType)
 				}
 			}

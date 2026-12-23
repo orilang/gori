@@ -84,8 +84,7 @@ func (p *Parser) parseStructTypeField() *ast.FieldDecl {
 	fd.RawType = ast.RawType(fd.Type)
 
 	if p.kind() == token.Assign {
-		kwa := p.expect(token.Assign, "expected '='")
-		fd.Eq = &kwa
+		_ = p.expect(token.Assign, "expected '='")
 
 		switch p.peek().Value {
 		case "make":
