@@ -1005,6 +1005,259 @@ func f() string {
 		assert.Equal(0, len(parser.Errors))
 	})
 
+	t.Run("x17", func(t *testing.T) {
+		lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+		assert.Nil(err)
+		data := `package main
+
+type Address struct {
+  city string
+}
+
+type User struct {
+  name string
+  address Address
+}
+
+func f() string {
+  u := User{
+    name: "John",
+    address: Address{
+      city: "Paris"
+    }
+  }
+
+  return u.address.city
+}
+`
+		parser := New(lex.FetchTokensFromString(data))
+		pr := parser.ParseFile()
+		result := `File
+ Package: "package" @1:1 (kind=8)
+ Name: "main" @1:9 (kind=3)
+ Decls
+  StructDecl:
+   Type: "type" @3:1 (kind=26)
+   Name: "Address" @3:6 (kind=3)
+   Struct: "struct" @3:14 (kind=27)
+   Public: true
+   LBrace: "{" @3:21 (kind=41)
+    Name: "city" @4:3 (kind=3)
+    Type:
+     NamedType
+      Ident: "string" @4:8 (kind=24)
+     RawType: "string"
+   RBrace: "}" @5:1 (kind=42)
+  StructDecl:
+   Type: "type" @7:1 (kind=26)
+   Name: "User" @7:6 (kind=3)
+   Struct: "struct" @7:11 (kind=27)
+   Public: true
+   LBrace: "{" @7:18 (kind=41)
+    Name: "name" @8:3 (kind=3)
+    Type:
+     NamedType
+      Ident: "string" @8:8 (kind=24)
+     RawType: "string"
+    Name: "address" @9:3 (kind=3)
+    Type:
+     NamedType
+      Ident: "Address" @9:11 (kind=3)
+     RawType: "Address"
+   RBrace: "}" @10:1 (kind=42)
+  FuncDecl
+   Function: "func" @12:1 (kind=10)
+   Name: "f" @12:6 (kind=3)
+   Params
+    (none)
+   Results
+     Param
+      Type
+       NamedType
+        Ident: "string" @12:10 (kind=24)
+   Body
+    BlockStmt
+     LBrace: "{" @12:17 (kind=41)
+     Stmts
+      AssignStmt
+       Left
+        IdentExpr
+         Name: "u" @13:3 (kind=3)
+       Operator: ":=" @13:5 (kind=50)
+       Right
+         Name: "User" @13:8 (kind=3)
+          LBrace: "{" @13:12 (kind=41)
+           Fields:
+            Field:
+             Name: "name" @14:5 (kind=3)
+             Value:
+              StringLitExpr
+               Value: "John" @14:11 (kind=6)
+            Field:
+             Name: "address" @15:5 (kind=3)
+             Value:
+               Name: "Address" @15:14 (kind=3)
+                LBrace: "{" @15:21 (kind=41)
+                 Fields:
+                  Field:
+                   Name: "city" @16:7 (kind=3)
+                   Value:
+                    StringLitExpr
+                     Value: "Paris" @16:13 (kind=6)
+                RBrace: "}" @17:5 (kind=42)
+          RBrace: "}" @18:3 (kind=42)
+      ReturnStmt
+       Values
+        SelectorExpr
+         X:
+          SelectorExpr
+           X:
+            IdentExpr
+             Name: "u" @20:10 (kind=3)
+           Dot: "." @20:11 (kind=48)
+           Selector: "address" @20:12 (kind=3)
+         Dot: "." @20:19 (kind=48)
+         Selector: "city" @20:20 (kind=3)
+     RBrace: "}" @21:1 (kind=42)
+`
+		assert.Equal(result, ast.Dump(pr))
+		assert.Equal(0, len(parser.Errors))
+	})
+
+	t.Run("x18", func(t *testing.T) {
+		lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+		assert.Nil(err)
+		data := `package main
+
+type Address struct {
+  city string
+}
+
+type User struct {
+  name string
+  address Address
+}
+
+func f() string {
+  u := User{
+    name: "John",
+    address: Address{
+      city: "Paris"
+    },
+    oldAddress: Address{
+      city: "Sainte-Rose"
+    }
+  }
+
+  return u.address.city
+}
+`
+		parser := New(lex.FetchTokensFromString(data))
+		pr := parser.ParseFile()
+		result := `File
+ Package: "package" @1:1 (kind=8)
+ Name: "main" @1:9 (kind=3)
+ Decls
+  StructDecl:
+   Type: "type" @3:1 (kind=26)
+   Name: "Address" @3:6 (kind=3)
+   Struct: "struct" @3:14 (kind=27)
+   Public: true
+   LBrace: "{" @3:21 (kind=41)
+    Name: "city" @4:3 (kind=3)
+    Type:
+     NamedType
+      Ident: "string" @4:8 (kind=24)
+     RawType: "string"
+   RBrace: "}" @5:1 (kind=42)
+  StructDecl:
+   Type: "type" @7:1 (kind=26)
+   Name: "User" @7:6 (kind=3)
+   Struct: "struct" @7:11 (kind=27)
+   Public: true
+   LBrace: "{" @7:18 (kind=41)
+    Name: "name" @8:3 (kind=3)
+    Type:
+     NamedType
+      Ident: "string" @8:8 (kind=24)
+     RawType: "string"
+    Name: "address" @9:3 (kind=3)
+    Type:
+     NamedType
+      Ident: "Address" @9:11 (kind=3)
+     RawType: "Address"
+   RBrace: "}" @10:1 (kind=42)
+  FuncDecl
+   Function: "func" @12:1 (kind=10)
+   Name: "f" @12:6 (kind=3)
+   Params
+    (none)
+   Results
+     Param
+      Type
+       NamedType
+        Ident: "string" @12:10 (kind=24)
+   Body
+    BlockStmt
+     LBrace: "{" @12:17 (kind=41)
+     Stmts
+      AssignStmt
+       Left
+        IdentExpr
+         Name: "u" @13:3 (kind=3)
+       Operator: ":=" @13:5 (kind=50)
+       Right
+         Name: "User" @13:8 (kind=3)
+          LBrace: "{" @13:12 (kind=41)
+           Fields:
+            Field:
+             Name: "name" @14:5 (kind=3)
+             Value:
+              StringLitExpr
+               Value: "John" @14:11 (kind=6)
+            Field:
+             Name: "address" @15:5 (kind=3)
+             Value:
+               Name: "Address" @15:14 (kind=3)
+                LBrace: "{" @15:21 (kind=41)
+                 Fields:
+                  Field:
+                   Name: "city" @16:7 (kind=3)
+                   Value:
+                    StringLitExpr
+                     Value: "Paris" @16:13 (kind=6)
+                RBrace: "}" @17:5 (kind=42)
+            Field:
+             Name: "oldAddress" @18:5 (kind=3)
+             Value:
+               Name: "Address" @18:17 (kind=3)
+                LBrace: "{" @18:24 (kind=41)
+                 Fields:
+                  Field:
+                   Name: "city" @19:7 (kind=3)
+                   Value:
+                    StringLitExpr
+                     Value: "Sainte-Rose" @19:13 (kind=6)
+                RBrace: "}" @20:5 (kind=42)
+          RBrace: "}" @21:3 (kind=42)
+      ReturnStmt
+       Values
+        SelectorExpr
+         X:
+          SelectorExpr
+           X:
+            IdentExpr
+             Name: "u" @23:10 (kind=3)
+           Dot: "." @23:11 (kind=48)
+           Selector: "address" @23:12 (kind=3)
+         Dot: "." @23:19 (kind=48)
+         Selector: "city" @23:20 (kind=3)
+     RBrace: "}" @24:1 (kind=42)
+`
+		assert.Equal(result, ast.Dump(pr))
+		assert.Equal(0, len(parser.Errors))
+	})
+
 	t.Run("bad_type", func(t *testing.T) {
 		lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
 		assert.Nil(err)
