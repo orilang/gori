@@ -1273,6 +1273,30 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 
 		return
 
+	case *semantic.StructExpr:
+		t := fmt.Sprintf("t%d", l.tIndex)
+		l.tIndex++
+
+		l.instructions = append(l.instructions, &ir.StructInit{
+			Result: t,
+			Value:  expr.Name,
+		})
+
+		for _, f := range expr.Fields {
+			value := l.lower(f.Value, inputConfig{})
+			l.instructions = append(l.instructions, &ir.FieldSet{
+				Fields:   []string{t, f.Key},
+				Operator: "=",
+				Value:    singleValue(value.values),
+			})
+		}
+
+		data.values = append(data.values, ir.Value(t))
+		kind, typ, ukind := l.exprTypeKind(expr.Symbol.Type)
+		data.exprKind = kind
+		data.exprType = typ
+		data.exprUnderlyingKind = ukind
+
 	default:
 		l.errors = append(l.errors, Diagnostic{Err: fmt.Errorf("unsupported expression %T", expr)})
 	}

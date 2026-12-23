@@ -190,3 +190,8 @@ type ImplementsDecl struct {
 	Implements string
 	Interface  string
 }
+
+type StructInit struct {
+	Result string
+	Value  string
+}

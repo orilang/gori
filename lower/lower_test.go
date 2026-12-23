@@ -6244,4 +6244,207 @@ entry:
 			assert.Equal(t, tc.expected, dump(lir), i)
 		}
 	})
+
+	t.Run("x10", func(t *testing.T) {
+		tests := []struct {
+			data     string
+			expected string
+		}{
+			{
+				data: `package main
+
+type User struct {
+  name string
+  age int
+}
+
+func createUser() User {
+  return User{
+    name: "John",
+    age: int(25)
+  }
+}`,
+				expected: `type User struct {
+  name string
+  age int
+}
+
+func createUser() -> User
+entry:
+    t0 = struct_init User
+    field_set t0, name = "John"
+    t1 = const_int 25
+    field_set t0, age = t1
+    return t0
+
+`,
+			},
+			{
+				data: `package main
+
+type User struct {
+  name string
+  age int = int(20)
+}
+
+func createUser() User {
+  return User{
+    name: "John"
+  }
+}`,
+				expected: `type User struct {
+  name string
+  age int = int(20)
+}
+
+func createUser() -> User
+entry:
+    t0 = struct_init User
+    field_set t0, name = "John"
+    t1 = const_int 20
+    field_set t0, age = t1
+    return t0
+
+`,
+			},
+			{
+				data: `package main
+
+type User struct {
+  name string
+  age int = int(20)
+}
+
+func createUser() User {
+  return User{
+    name: "John",
+    age: int(35)
+  }
+}`,
+				expected: `type User struct {
+  name string
+  age int = int(20)
+}
+
+func createUser() -> User
+entry:
+    t0 = struct_init User
+    field_set t0, name = "John"
+    t1 = const_int 35
+    field_set t0, age = t1
+    return t0
+
+`,
+			},
+			{
+				data: `package main
+
+type Address struct {
+  city string
+}
+
+type User struct {
+  name string
+  address Address
+}
+
+func f() string {
+  u := User{
+    name: "John",
+    address: Address{
+      city: "Paris"
+    }
+  }
+
+  return u.address.city
+}`,
+				expected: `type Address struct {
+  city string
+}
+
+type User struct {
+  name string
+  address Address
+}
+
+func f() -> string
+entry:
+    t0 = struct_init User
+    field_set t0, name = "John"
+    t1 = struct_init Address
+    field_set t1, city = "Paris"
+    field_set t0, address = t1
+    u = t0
+    t2 = field_get u, address
+    t3 = field_get t2, city
+    return t3
+
+`,
+			},
+			{
+				data: `package main
+
+type Point struct {
+  x int
+  y int
+}
+
+func nextValue(n int) int {
+  return n + int(1)
+}
+
+func f() Point {
+  return Point{
+    y: nextValue(int(2)),
+    x: nextValue(int(1))
+  }
+}`,
+				expected: `type Point struct {
+  x int
+  y int
+}
+
+func nextValue(n:int) -> int
+entry:
+    t0 = const_int 1
+    t1 = add_int n, t0
+    return t1
+
+func f() -> Point
+entry:
+    t0 = struct_init Point
+    t1 = const_int 2
+    t2 = call nextValue(t1)
+    field_set t0, y = t2
+    t3 = const_int 1
+    t4 = call nextValue(t3)
+    field_set t0, x = t4
+    return t0
+
+`,
+			},
+		}
+
+		for i, tc := range tests {
+			lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+			require.NoError(t, err)
+			parser := parser.New(lex.FetchTokensFromString(tc.data))
+			pr := parser.ParseFile()
+			require.Equal(t, 0, len(parser.Errors))
+			check := semantic.NewChecker()
+
+			spr, diagnostics := check.Check(pr)
+			require.Equal(t, false, diagnostics.HasErrors())
+			var l *Lower
+			if i == 0 {
+				l = NewLower(true)
+			} else {
+				l = NewLower(false)
+			}
+			lir, ldiagnostics := l.Lower(spr)
+			require.Equal(t, false, ldiagnostics.HasErrors())
+
+			assert.Equal(t, tc.expected, dump(lir), i)
+		}
+	})
 }

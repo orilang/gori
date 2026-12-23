@@ -157,6 +157,9 @@ func (d *dumper) node(indent int, n any) {
 	case *ir.ImplementsDecl:
 		d.line(indent, fmt.Sprintf("%s implements %s\n", t.Implements, t.Interface))
 
+	case *ir.StructInit:
+		d.line(indent, fmt.Sprintf("%s = struct_init %s", t.Result, t.Value))
+
 	default:
 		if n == nil {
 			d.line(indent, "(nil intermediate representation)")
