@@ -300,8 +300,7 @@ type FieldDecl struct {
 	Public         bool
 	Type           Type
 	RawType        string
-	Eq             *token.Token // nil if no default
-	Default        Expr         // nil if no default
+	Default        Expr // nil if no default
 	DefaultRawType string
 }
 
