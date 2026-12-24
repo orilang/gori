@@ -10131,4 +10131,75 @@ func f() bool {
 			}
 		}
 	})
+
+	t.Run("x41", func(t *testing.T) {
+		tests := []struct {
+			data string
+			err  bool
+		}{
+			{
+				data: `package main
+
+func main() {
+  println("Hello World")
+}`,
+			},
+			{
+				err: true,
+				data: `package main
+func f() bool {
+  p := println
+  return false
+}`,
+			},
+			{
+				err: true,
+				data: `package main
+
+func f() bool {
+  return println
+}`,
+			},
+			{
+				err: true,
+				data: `package main
+
+func f() bool {
+  return println("hello")
+}`,
+			},
+			{
+				err: true,
+				data: `package main
+
+func f() {
+  x := println("hello")
+}`,
+			},
+			{
+				err: true,
+				data: `package main
+
+func main() {
+  println("Hello","World")
+}`,
+			},
+		}
+
+		for i, tc := range tests {
+			lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+			require.NoError(t, err)
+			parser := parser.New(lex.FetchTokensFromString(tc.data))
+			pr := parser.ParseFile()
+			require.Equal(t, 0, len(parser.Errors))
+			check := NewChecker()
+
+			_, diagnostics := check.Check(pr)
+			if tc.err {
+				assert.Greater(t, len(diagnostics), 0, i)
+			} else {
+				assert.Equal(t, 0, len(diagnostics), i)
+			}
+		}
+	})
 }

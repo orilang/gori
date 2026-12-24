@@ -12,12 +12,14 @@ const (
 	SymFunc
 	SymVar
 	SymConst
+	SymBuiltinFunc
 )
 
 type Symbol struct {
-	Name       string
-	Kind       SymbolKind
-	Type       Type
-	Decl       ast.Decl
-	IsComptime bool
+	Name        string
+	Kind        SymbolKind
+	Type        Type
+	Decl        ast.Decl
+	IsComptime  bool
+	BuiltinFunc BuiltinFuncKind
 }

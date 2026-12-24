@@ -33,6 +33,13 @@ type BuiltinType struct {
 	Kind BuiltInKind
 }
 
+type BuiltinFuncKind int
+
+const (
+	BuiltinFuncNone BuiltinFuncKind = iota
+	BuiltinFuncPrintln
+)
+
 type NamedType struct {
 	Name           string
 	UnderlyingType Type
@@ -255,6 +262,9 @@ type exprConfig struct {
 
 	// isStructFieldAssignment must be used only with struct field
 	isStructFieldAssignment bool
+
+	// isBuiltinFuncCallee must be set to true if we want to allow builtin func as value.
+	isBuiltinFuncCallee bool
 }
 
 // structHasDefaults hold requirements struct that contains fields

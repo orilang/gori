@@ -78,23 +78,34 @@ func (s *Scope) LookupLocal(name string) *Symbol {
 // pkgScope is set to nil because it's the parent scope.
 // All new scopes will only be childrens
 func NewChecker() *Checker {
-	universalTypes := NewScope(nil)
-	universalTypes.Declare(&Symbol{Name: "bool", Kind: SymType, Type: TBool})
-	universalTypes.Declare(&Symbol{Name: "int", Kind: SymType, Type: TInt})
-	universalTypes.Declare(&Symbol{Name: "int8", Kind: SymType, Type: TInt8})
-	universalTypes.Declare(&Symbol{Name: "int32", Kind: SymType, Type: TInt32})
-	universalTypes.Declare(&Symbol{Name: "int64", Kind: SymType, Type: TInt64})
-	universalTypes.Declare(&Symbol{Name: "uint", Kind: SymType, Type: TUInt})
-	universalTypes.Declare(&Symbol{Name: "uint8", Kind: SymType, Type: TUInt8})
-	universalTypes.Declare(&Symbol{Name: "uint32", Kind: SymType, Type: TUInt32})
-	universalTypes.Declare(&Symbol{Name: "uint64", Kind: SymType, Type: TUInt64})
-	universalTypes.Declare(&Symbol{Name: "float", Kind: SymType, Type: TFloat})
-	universalTypes.Declare(&Symbol{Name: "float32", Kind: SymType, Type: TFloat32})
-	universalTypes.Declare(&Symbol{Name: "float64", Kind: SymType, Type: TFloat64})
-	universalTypes.Declare(&Symbol{Name: "string", Kind: SymType, Type: TString})
+	universe := NewScope(nil)
+	universe.Declare(&Symbol{Name: "bool", Kind: SymType, Type: TBool})
+	universe.Declare(&Symbol{Name: "int", Kind: SymType, Type: TInt})
+	universe.Declare(&Symbol{Name: "int8", Kind: SymType, Type: TInt8})
+	universe.Declare(&Symbol{Name: "int32", Kind: SymType, Type: TInt32})
+	universe.Declare(&Symbol{Name: "int64", Kind: SymType, Type: TInt64})
+	universe.Declare(&Symbol{Name: "uint", Kind: SymType, Type: TUInt})
+	universe.Declare(&Symbol{Name: "uint8", Kind: SymType, Type: TUInt8})
+	universe.Declare(&Symbol{Name: "uint32", Kind: SymType, Type: TUInt32})
+	universe.Declare(&Symbol{Name: "uint64", Kind: SymType, Type: TUInt64})
+	universe.Declare(&Symbol{Name: "float", Kind: SymType, Type: TFloat})
+	universe.Declare(&Symbol{Name: "float32", Kind: SymType, Type: TFloat32})
+	universe.Declare(&Symbol{Name: "float64", Kind: SymType, Type: TFloat64})
+	universe.Declare(&Symbol{Name: "string", Kind: SymType, Type: TString})
+	universe.Declare(&Symbol{
+		Name:        "println",
+		Kind:        SymBuiltinFunc,
+		BuiltinFunc: BuiltinFuncPrintln,
+		Type: &FuncMethod{
+			Name: "println",
+			FuncType: &FuncType{
+				Params: []Param{{Name: "s", Type: TString, RawType: "string"}},
+			},
+		},
+	})
 
 	return &Checker{
-		pkgScope: NewScope(universalTypes),
+		pkgScope: NewScope(universe),
 	}
 }
 
@@ -864,6 +875,11 @@ func (c *Checker) checkExpr(expr ast.Expr, config exprConfig) (Type, Expr) {
 			return TInvalid, nil
 		}
 
+		if sym.Kind == SymBuiltinFunc && !config.isBuiltinFuncCallee {
+			c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("cannot use %q builtin func as value, expected expression at %d:%d-%d", t.Name.Value, t.Start().Line, t.Start().Column, t.End().Column)})
+			return TInvalid, nil
+		}
+
 		return sym.Type, &IdentExpr{Type: sym.Type, Symbol: resolvedSymbol(sym, resolvedSymbolConfig{}), Value: t.Name.Value}
 
 	case *ast.UnaryExpr:
@@ -927,7 +943,7 @@ func (c *Checker) checkExpr(expr ast.Expr, config exprConfig) (Type, Expr) {
 			}
 		}
 
-		calleeType, calleeExpr := c.checkExpr(t.Callee, exprConfig{allowTypeIdentifier: true})
+		calleeType, calleeExpr := c.checkExpr(t.Callee, exprConfig{allowTypeIdentifier: true, isBuiltinFuncCallee: true})
 		if named, ok := calleeType.(*NamedType); ok {
 			if len(t.Args) != 1 {
 				c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("too many arguments in %q, expected 1 got %d at %d:%d-%d", named.Name, len(t.Args), t.Callee.Start().Line, t.Callee.Start().Column, t.Callee.End().Column)})
