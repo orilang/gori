@@ -2595,10 +2595,10 @@ func f() {
 	t.Run("x33", func(t *testing.T) {
 		data := `package main
 
-func println(k string, v int){}
+func iprintln(k string, v int){}
 func f(m hashmap[string]int){
   for k, v := range m {
-    println(k, v)
+    iprintln(k, v)
   }
 }
 `
@@ -2619,7 +2619,7 @@ func f(m hashmap[string]int){
 
 		fn1, ok := pf.Decls[0].(*FuncDecl)
 		require.Equal(t, true, ok)
-		require.Equal(t, "println", fn1.Name)
+		require.Equal(t, "iprintln", fn1.Name)
 		require.NotNil(t, fn1.Symbol)
 		require.Equal(t, SymFunc, fn1.Symbol.Kind)
 		require.Equal(t, 2, len(fn1.Params))
@@ -2670,7 +2670,7 @@ func f(m hashmap[string]int){
 		cide1, ok := ce1.Callee.(*IdentExpr)
 		require.Equal(t, true, ok)
 
-		require.Equal(t, "println", cide1.Value)
+		require.Equal(t, "iprintln", cide1.Value)
 		_, ok = cide1.Type.(*FuncMethod)
 		require.Equal(t, true, ok)
 
@@ -2694,10 +2694,10 @@ func f(m hashmap[string]int){
 		data := `package main
 
 type Scores hashmap[string]int
-func println(k string, v int){}
+func iprintln(k string, v int){}
 func f(m Scores){
   for k, v := range m {
-    println(k, v)
+    iprintln(k, v)
   }
 }
 `
@@ -2732,7 +2732,7 @@ func f(m Scores){
 
 		fn1, ok := pf.Decls[1].(*FuncDecl)
 		require.Equal(t, true, ok)
-		require.Equal(t, "println", fn1.Name)
+		require.Equal(t, "iprintln", fn1.Name)
 		require.NotNil(t, fn1.Symbol)
 		require.Equal(t, SymFunc, fn1.Symbol.Kind)
 		require.Equal(t, 2, len(fn1.Params))
@@ -2787,7 +2787,7 @@ func f(m Scores){
 		cide1, ok := ce1.Callee.(*IdentExpr)
 		require.Equal(t, true, ok)
 
-		require.Equal(t, "println", cide1.Value)
+		require.Equal(t, "iprintln", cide1.Value)
 		_, ok = cide1.Type.(*FuncMethod)
 		require.Equal(t, true, ok)
 
