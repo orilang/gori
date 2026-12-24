@@ -929,6 +929,7 @@ func (c *Checker) checkExpr(expr ast.Expr, config exprConfig) (Type, Expr) {
 						}
 						selx.Args = append(selx.Args, argExpr)
 					}
+					selx.ReturnedValueCount = len(method.FuncType.Results)
 					ce.Callee = &selx
 					ce.CalleeType = method
 					ce.ReturnedValueCount = len(method.FuncType.Results)

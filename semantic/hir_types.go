@@ -228,6 +228,7 @@ type SelectorExpr struct {
 	IsMethod                bool
 	IsStructFieldAssignment bool
 	IsStructFieldRead       bool
+	ReturnedValueCount      int
 }
 
 type SliceLitExpr struct {
