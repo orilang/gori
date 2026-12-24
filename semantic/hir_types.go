@@ -211,10 +211,9 @@ type BinaryExpr struct {
 }
 
 type CallExpr struct {
-	Callee     Expr
-	CalleeType Type
-	Args       []Expr
-	// FromFunc           bool
+	Callee             Expr
+	CalleeType         Type
+	Args               []Expr
 	IsFunc             bool
 	IsMethod           bool
 	ReturnedValueCount int

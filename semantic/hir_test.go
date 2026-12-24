@@ -3541,4 +3541,66 @@ func createUser() User {
 		require.Equal(t, "20", slit2.Value)
 		require.Equal(t, "int(20)", str1.Fields[1].DefaultRawType)
 	})
+
+	t.Run("x43", func(t *testing.T) {
+		data := `package main
+
+func main() {
+  println("Hello World")
+}
+`
+
+		lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+		require.NoError(t, err)
+		parser := parser.New(lex.FetchTokensFromString(data))
+		pr := parser.ParseFile()
+		require.Equal(t, 0, len(parser.Errors))
+		check := NewChecker()
+
+		program, diagnostics := check.Check(pr)
+		require.Equal(t, 0, len(diagnostics))
+		require.Equal(t, 1, len(program.Files))
+
+		pf := program.Files[0]
+		require.Equal(t, 1, len(pf.Decls))
+
+		fn1, ok := pf.Decls[0].(*FuncDecl)
+		require.Equal(t, true, ok)
+		require.Equal(t, "main", fn1.Name)
+		require.NotNil(t, fn1.Symbol)
+		require.Equal(t, SymFunc, fn1.Symbol.Kind)
+		require.Equal(t, 0, len(fn1.Params))
+		require.Equal(t, 0, len(fn1.Results))
+
+		require.NotNil(t, fn1.Body)
+		require.Equal(t, 1, len(fn1.Body.Stmts))
+
+		estmt1, ok := fn1.Body.Stmts[0].(*ExprStmt)
+		require.Equal(t, true, ok)
+
+		ce1, ok := estmt1.Expr.(*CallExpr)
+		require.Equal(t, true, ok)
+
+		id1, ok := ce1.Callee.(*IdentExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, "println", id1.Value)
+		require.Equal(t, "println", id1.Symbol.Name)
+		require.Equal(t, SymBuiltinFunc, id1.Symbol.Kind)
+
+		idfn1, ok := id1.Type.(*FuncMethod)
+		require.Equal(t, true, ok)
+		require.Equal(t, "println", idfn1.Name)
+		require.NotNil(t, "println", idfn1.FuncType)
+		require.Equal(t, 1, len(idfn1.FuncType.Params))
+		require.Equal(t, 0, len(idfn1.FuncType.Results))
+		require.Equal(t, "s", idfn1.FuncType.Params[0].Name)
+		require.Equal(t, TString, idfn1.FuncType.Params[0].Type)
+		require.Equal(t, id1.Type, ce1.CalleeType)
+		require.Equal(t, ce1.CalleeType, id1.Symbol.Type)
+
+		require.Equal(t, 1, len(ce1.Args))
+		arg1, ok := ce1.Args[0].(*StringLitExpr)
+		require.Equal(t, true, ok)
+		require.Equal(t, `"Hello World"`, arg1.Value)
+	})
 }
