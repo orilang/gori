@@ -9982,12 +9982,12 @@ type User struct {
   age int
 }
 
-func println(age int) {}
+func iprintln(age int) {}
 
 func f(u User) {
   u.age = 1
   u.age++
-  println(u.age)
+  iprintln(u.age)
 }
 `,
 			},
@@ -9999,12 +9999,12 @@ type User struct {
   age string
 }
 
-func println(age int) {}
+func iprintln(age int) {}
 
 func f(u User) {
   u.age = 1
   u.age++
-  println(u.age)
+  iprintln(u.age)
 }
 `,
 			},
