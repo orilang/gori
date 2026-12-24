@@ -4110,14 +4110,14 @@ range_end_0:
 			},
 			{
 				data: `package main
-func println(s string){}
+func pprintln(s string){}
 
 func x(arr []string){
   for k,v := range arr {
-    println(v)
+    pprintln(v)
   }
 }`,
-				expected: `func println(s:string)
+				expected: `func pprintln(s:string)
 
 func x(arr:[]string)
 entry:
@@ -4137,7 +4137,7 @@ range_post_0:
 range_body_0:
     k = t1
     v = index t0, t1
-    t4 = call println(v)
+    t4 = call pprintln(v)
     jump range_post_0
 
 range_end_0:
@@ -4235,12 +4235,12 @@ range_end_0:
 			},
 			{
 				data: `package main
-func println(s string){}
+func pprintln(s string){}
 
 func x(arr []string){
   a := int(0)
   for k,v := range arr {
-    println(v)
+    pprintln(v)
     if k == int(0) {
       a = int(5)
     } else {
@@ -4248,7 +4248,7 @@ func x(arr []string){
     }
   }
 }`,
-				expected: `func println(s:string)
+				expected: `func pprintln(s:string)
 
 func x(arr:[]string)
 entry:
@@ -4270,7 +4270,7 @@ range_post_0:
 range_body_0:
     k = t2
     v = index t1, t2
-    t5 = call println(v)
+    t5 = call pprintln(v)
     t6 = const_int 0
     t7 = eq_bool k, t6
     branch t7, if_then_1, if_else_1
@@ -4294,12 +4294,12 @@ range_end_0:
 				data: `package main
 
 type Name string
-func println(s Name){}
+func pprintln(s Name){}
 
 func x(arr []Name){
   a := int(0)
   for k,v := range arr {
-    println(v)
+    pprintln(v)
     if k == int(0) {
       a = int(5)
     } else {
@@ -4308,7 +4308,7 @@ func x(arr []Name){
   }
 }`,
 				expected: `type Name string
-func println(s:Name)
+func pprintln(s:Name)
 
 func x(arr:[]Name)
 entry:
@@ -4330,7 +4330,7 @@ range_post_0:
 range_body_0:
     k = t2
     v = index t1, t2
-    t5 = call println(v)
+    t5 = call pprintln(v)
     t6 = const_int 0
     t7 = eq_bool k, t6
     branch t7, if_then_1, if_else_1
@@ -4353,12 +4353,12 @@ range_end_0:
 			{
 				data: `package main
 
-func println(s string){}
+func pprintln(s string){}
 
 func x(arr [2]string){
   a := int(0)
   for k,v := range arr {
-    println(v)
+    pprintln(v)
     if k == int(0) {
       a = int(5)
     } else {
@@ -4366,7 +4366,7 @@ func x(arr [2]string){
     }
   }
 }`,
-				expected: `func println(s:string)
+				expected: `func pprintln(s:string)
 
 func x(arr:[2]string)
 entry:
@@ -4388,7 +4388,7 @@ range_post_0:
 range_body_0:
     k = t2
     v = index t1, t2
-    t5 = call println(v)
+    t5 = call pprintln(v)
     t6 = const_int 0
     t7 = eq_bool k, t6
     branch t7, if_then_1, if_else_1
@@ -4481,17 +4481,17 @@ range_end_0:
 			{
 				data: `package main
 
-func println(i int){}
+func pprintln(i int){}
 
 func x(z int){
   for z = range int(5) {
     switch z {
       case 1:
-        println(z)
+        pprintln(z)
     }
   }
 }`,
-				expected: `func println(i:int)
+				expected: `func pprintln(i:int)
 
 func x(z:int)
 entry:
@@ -4517,7 +4517,7 @@ switch_1_check_1:
     branch t4, switch_1_case_1, switch_1_end
 
 switch_1_case_1:
-    t5 = call println(z)
+    t5 = call pprintln(z)
     jump switch_1_end
 
 switch_1_end:
@@ -4534,13 +4534,13 @@ func xx() int {
   return int(5)
 }
 
-func println(i int){}
+func pprintln(i int){}
 
 func x(z int){
   for z = range xx() {
     switch z {
       case 1:
-        println(z)
+        pprintln(z)
     }
   }
 }`,
@@ -4549,7 +4549,7 @@ entry:
     t0 = const_int 5
     return t0
 
-func println(i:int)
+func pprintln(i:int)
 
 func x(z:int)
 entry:
@@ -4575,7 +4575,7 @@ switch_1_check_1:
     branch t4, switch_1_case_1, switch_1_end
 
 switch_1_case_1:
-    t5 = call println(z)
+    t5 = call pprintln(z)
     jump switch_1_end
 
 switch_1_end:
@@ -4744,15 +4744,15 @@ range_end_0:
 
 type Counter int
 
-func println(k Counter){}
+func pprintln(k Counter){}
 
 func f(n Counter) {
   for k := range n {
-    println(k)
+    pprintln(k)
   }
 }`,
 				expected: `type Counter int
-func println(k:Counter)
+func pprintln(k:Counter)
 
 func f(n:Counter)
 entry:
@@ -4770,7 +4770,7 @@ range_post_0:
 
 range_body_0:
     k = t1
-    t3 = call println(k)
+    t3 = call pprintln(k)
     jump range_post_0
 
 range_end_0:
@@ -4813,13 +4813,13 @@ range_end_0:
 			{
 				data: `package main
 
-func println(k string, v int){}
+func pprintln(k string, v int){}
 func f(m hashmap[string]int) {
   for k, v := range m {
-    println(k, v)
+    pprintln(k, v)
   }
 }`,
-				expected: `func println(k:string, v:int)
+				expected: `func pprintln(k:string, v:int)
 
 func f(m:hashmap[string]int)
 entry:
@@ -4834,7 +4834,7 @@ range_cond_0:
 range_body_0:
     k = iter_key t1
     v = iter_value t1
-    t3 = call println(k, v)
+    t3 = call pprintln(k, v)
     jump range_cond_0
 
 range_end_0:
@@ -4844,13 +4844,13 @@ range_end_0:
 			{
 				data: `package main
 
-func println(k string, v int){}
+func pprintln(k string, v int){}
 func f(m map[string]int) {
   for k, v := range m {
-    println(k, v)
+    pprintln(k, v)
   }
 }`,
-				expected: `func println(k:string, v:int)
+				expected: `func pprintln(k:string, v:int)
 
 func f(m:map[string]int)
 entry:
@@ -4865,7 +4865,7 @@ range_cond_0:
 range_body_0:
     k = iter_key t1
     v = iter_value t1
-    t3 = call println(k, v)
+    t3 = call pprintln(k, v)
     jump range_cond_0
 
 range_end_0:
@@ -4875,13 +4875,13 @@ range_end_0:
 			{
 				data: `package main
 
-func println(k string, v int){}
+func pprintln(k string, v int){}
 func f(m map[string]int) {
   for k, v := range m {
     continue
   }
 }`,
-				expected: `func println(k:string, v:int)
+				expected: `func pprintln(k:string, v:int)
 
 func f(m:map[string]int)
 entry:
@@ -4905,17 +4905,17 @@ range_end_0:
 			{
 				data: `package main
 
-func println(v int) {}
+func pprintln(v int) {}
 func f(m map[string]int) {
   for k, v := range m {
     switch v {
       case int(0):
-        println(v * v)
+        pprintln(v * v)
     }
-    println(v)
+    pprintln(v)
   }
 }`,
-				expected: `func println(v:int)
+				expected: `func pprintln(v:int)
 
 func f(m:map[string]int)
 entry:
@@ -4939,11 +4939,11 @@ switch_1_check_1:
 
 switch_1_case_1:
     t5 = mul_int v, v
-    t6 = call println(t5)
+    t6 = call pprintln(t5)
     jump switch_1_end
 
 switch_1_end:
-    t7 = call println(v)
+    t7 = call pprintln(v)
     jump range_cond_0
 
 range_end_0:
@@ -5355,21 +5355,21 @@ type User struct {
   age int
 }
 
-func println(age int) {}
+func pprintln(age int) {}
 
 func f(u User) {
-  println(u.age)
+  pprintln(u.age)
 }`,
 				expected: `type User struct {
   age int
 }
 
-func println(age:int)
+func pprintln(age:int)
 
 func f(u:User)
 entry:
     t0 = field_get u, age
-    t1 = call println(t0)
+    t1 = call pprintln(t0)
 
 `,
 			},
@@ -5380,19 +5380,19 @@ type User struct {
   age int
 }
 
-func println(age int) {}
+func pprintln(age int) {}
 
 func f(u User) {
   u.age = 1
   u.age++
   u.age--
-  println(u.age)
+  pprintln(u.age)
 }`,
 				expected: `type User struct {
   age int
 }
 
-func println(age:int)
+func pprintln(age:int)
 
 func f(u:User)
 entry:
@@ -5400,7 +5400,7 @@ entry:
     field_set u, age += 1
     field_set u, age -= 1
     t0 = field_get u, age
-    t1 = call println(t0)
+    t1 = call pprintln(t0)
 
 `,
 			},
