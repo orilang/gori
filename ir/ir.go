@@ -4,6 +4,7 @@ package ir
 func (*Binary) instrNode()          {}
 func (*Return) instrNode()          {}
 func (*Const) instrNode()           {}
+func (*Var) instrNode()             {}
 func (*Convert) instrNode()         {}
 func (*Call) instrNode()            {}
 func (*CallMethod) instrNode()      {}
