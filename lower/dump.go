@@ -48,9 +48,9 @@ func (d *dumper) node(indent int, n any) {
 	case *ir.Return:
 		if len(t.Values) == 0 {
 			d.line(indent, "return")
-		} else {
-			d.line(indent, fmt.Sprintf("return %s", strings.Join(t.Values, ", ")))
+			return
 		}
+		d.line(indent, fmt.Sprintf("return %s", strings.Join(t.Values, ", ")))
 
 	case *ir.Const:
 		d.line(indent, fmt.Sprintf("%s = const_%s %s", t.Result, t.Type, t.Value))
