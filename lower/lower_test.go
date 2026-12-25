@@ -40,6 +40,7 @@ entry:
     t1 = convert_int 2
     t2 = call multiply(t0, t1)
     x = t2
+    return
 
 `,
 			},
@@ -63,6 +64,7 @@ entry:
     t1 = convert_int 2
     t2 = call add(t0, t1)
     x = t2
+    return
 
 `,
 			},
@@ -86,6 +88,7 @@ entry:
     t1 = convert_int 2
     t2 = call add(t0, t1)
     x = t2
+    return
 
 `,
 			},
@@ -149,6 +152,7 @@ entry:
     t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
+    return
 
 `,
 			},
@@ -182,6 +186,7 @@ entry:
     t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
+    return
 
 `,
 			},
@@ -208,6 +213,7 @@ entry:
     t2 = convert_int 2
     t3 = call add(t1, t2)
     x = t3
+    return
 
 `,
 			},
@@ -245,6 +251,7 @@ entry:
     t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
+    return
 
 `,
 			},
@@ -277,6 +284,7 @@ entry:
     t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
+    return
 
 `,
 			},
@@ -327,6 +335,7 @@ entry:
     t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
+    return
 
 `,
 			},
@@ -369,6 +378,7 @@ entry:
     t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
+    return
 
 `,
 			},
@@ -408,6 +418,7 @@ entry:
     t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
+    return
 
 `,
 			},
@@ -447,6 +458,7 @@ entry:
     t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
+    return
 
 `,
 			},
@@ -501,6 +513,7 @@ entry:
     t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
+    return
 
 `,
 			},
@@ -555,6 +568,7 @@ entry:
     t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
+    return
 
 `,
 			},
@@ -825,6 +839,7 @@ switch_0_case_3:
 switch_0_end:
     t7 = convert_int 2
     a = t7
+    return
 
 `,
 			},
@@ -910,6 +925,7 @@ switch_0_default:
     jump switch_0_end
 
 switch_0_end:
+    return
 
 `,
 			},
@@ -955,6 +971,7 @@ switch_0_default:
     jump switch_0_end
 
 switch_0_end:
+    return
 
 `,
 			},
@@ -995,6 +1012,7 @@ switch_0_default:
 switch_0_end:
     t4 = convert_int 2
     a = t4
+    return
 
 `,
 			},
@@ -1072,6 +1090,7 @@ switch_0_default:
     jump switch_0_end
 
 switch_0_end:
+    return
 
 `,
 			},
@@ -1133,6 +1152,7 @@ switch_0_default:
     jump switch_0_end
 
 switch_0_end:
+    return
 
 `,
 			},
@@ -1229,6 +1249,7 @@ switch_0_default:
     jump switch_0_end
 
 switch_0_end:
+    return
 
 `,
 			},
@@ -1311,6 +1332,7 @@ switch_0_default:
     jump switch_0_end
 
 switch_0_end:
+    return
 
 `,
 			},
@@ -1393,6 +1415,7 @@ switch_0_case_5:
     jump switch_0_end
 
 switch_0_end:
+    return
 
 `,
 			},
@@ -1474,6 +1497,7 @@ switch_0_case_5:
     jump switch_0_end
 
 switch_0_end:
+    return
 
 `,
 			},
@@ -1570,6 +1594,7 @@ switch_0_case_7:
     jump switch_0_end
 
 switch_0_end:
+    return
 
 `,
 			},
@@ -1611,6 +1636,7 @@ switch_0_case_2:
 switch_0_end:
     t4 = convert_int 2
     a = t4
+    return
 
 `,
 			},
@@ -1688,6 +1714,7 @@ switch_0_case_2:
     jump switch_0_end
 
 switch_0_end:
+    return
 
 `,
 			},
@@ -1884,6 +1911,7 @@ switch_0_default:
     jump switch_0_end
 
 switch_0_end:
+    return
 
 `,
 			},
@@ -2020,6 +2048,7 @@ switch_0_default:
     return
 
 switch_0_end:
+    return
 
 `,
 			},
@@ -2074,6 +2103,7 @@ switch_0_case_4:
     return
 
 switch_0_end:
+    return
 
 `,
 			},
@@ -2145,6 +2175,7 @@ entry:
     t6 = call test2()
     t7 = t6
     a = t5
+    return
 
 `,
 			},
@@ -2179,6 +2210,7 @@ entry:
     t3 = t2
     a = t1
     b = t3
+    return
 
 `,
 			},
@@ -2202,6 +2234,7 @@ entry:
     t0 = call test()
     a = extract t0, 0
     b = extract t0, 1
+    return
 
 `,
 			},
@@ -2224,6 +2257,7 @@ func f()
 entry:
     t0 = call test()
     a = extract t0, 0
+    return
 
 `,
 			},
@@ -2244,6 +2278,7 @@ entry:
 func f()
 entry:
     t0 = call test()
+    return
 
 `,
 			},
@@ -2265,6 +2300,7 @@ entry:
 func f()
 entry:
     t0 = call test()
+    return
 
 `,
 			},
@@ -2287,6 +2323,7 @@ func f()
 entry:
     t0 = call test()
     a = extract t0, 0
+    return
 
 `,
 			},
@@ -2303,6 +2340,7 @@ entry:
     t3 = t2
     a = t1
     b = t3
+    return
 
 `,
 			},
@@ -2324,6 +2362,7 @@ entry:
 func f()
 entry:
     t0 = call test()
+    return
 
 `,
 			},
@@ -2349,6 +2388,7 @@ entry:
     a = t0
     t1 = call test()
     a = extract t1, 0
+    return
 
 `,
 			},
@@ -2375,6 +2415,7 @@ entry:
     t9 = t8
     a = t7
     b = t9
+    return
 
 `,
 			},
@@ -2416,6 +2457,7 @@ entry:
     t7 = t6
     a = t5
     b = t7
+    return
 
 `,
 			},
@@ -2439,6 +2481,7 @@ entry:
     t0 = call test1()
     a = extract t0, 0
     b = extract t0, 1
+    return
 
 `,
 			},
@@ -2469,6 +2512,7 @@ entry:
     t3 = call test(t2)
     a = extract t3, 0
     b = extract t3, 1
+    return
 
 `,
 			},
@@ -2490,6 +2534,7 @@ entry:
     t5 = a
     a = t4
     b = t5
+    return
 
 `,
 			},
@@ -2520,6 +2565,7 @@ entry:
     t4 = t3
     a = t2
     b = t4
+    return
 
 `,
 			},
@@ -2579,6 +2625,7 @@ entry:
     t7 = call foo1(a)
     t8 = t7
     a = t6
+    return
 
 `,
 			},
@@ -2608,6 +2655,7 @@ entry:
     t3 = a
     a = t2
     b = t3
+    return
 
 `,
 			},
@@ -2673,6 +2721,8 @@ func x() {
   }
 }`,
 				expected: `func foo()
+entry:
+    return
 
 func x()
 entry:
@@ -3031,6 +3081,7 @@ if_end_1:
     jump for_cond_0
 
 for_end_0:
+    return
 
 `,
 			},
@@ -3055,6 +3106,7 @@ for_body_0:
     jump for_cond_0
 
 for_end_0:
+    return
 
 `,
 			},
@@ -3210,6 +3262,7 @@ for_body_0:
     jump for_end_0
 
 for_end_0:
+    return
 
 `,
 			},
@@ -3243,6 +3296,7 @@ if_end_1:
     jump for_cond_0
 
 for_end_0:
+    return
 
 `,
 			},
@@ -3278,6 +3332,7 @@ if_else_1:
     return
 
 for_end_0:
+    return
 
 `,
 			},
@@ -3310,6 +3365,7 @@ if_else_1:
     jump for_end_0
 
 for_end_0:
+    return
 
 `,
 			},
@@ -3344,6 +3400,7 @@ if_else_1:
     jump for_cond_0
 
 for_end_0:
+    return
 
 `,
 			},
@@ -3376,6 +3433,7 @@ if_else_1:
     return
 
 for_end_0:
+    return
 
 `,
 			},
@@ -3764,6 +3822,7 @@ for_body_0:
     jump for_post_0
 
 for_end_0:
+    return
 
 `,
 			},
@@ -3801,6 +3860,7 @@ for_body_0:
     jump for_end_0
 
 for_end_0:
+    return
 
 `,
 			},
@@ -3846,6 +3906,7 @@ if_end_1:
     jump for_post_0
 
 for_end_0:
+    return
 
 `,
 			},
@@ -4004,6 +4065,7 @@ range_body_0:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4041,6 +4103,7 @@ range_body_0:
 
 range_end_0:
     a++
+    return
 
 `,
 			},
@@ -4076,6 +4139,7 @@ range_body_0:
     return
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4113,6 +4177,7 @@ range_body_0:
     return
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4126,6 +4191,8 @@ func x(arr []string){
   }
 }`,
 				expected: `func pprintln(s:string)
+entry:
+    return
 
 func x(arr:[]string)
 entry:
@@ -4149,6 +4216,7 @@ range_body_0:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4186,6 +4254,7 @@ range_body_0:
 
 range_end_0:
     a++
+    return
 
 `,
 			},
@@ -4238,6 +4307,7 @@ if_end_1:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4257,6 +4327,8 @@ func x(arr []string){
   }
 }`,
 				expected: `func pprintln(s:string)
+entry:
+    return
 
 func x(arr:[]string)
 entry:
@@ -4295,6 +4367,7 @@ if_end_1:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4317,6 +4390,8 @@ func x(arr []Name){
 }`,
 				expected: `type Name string
 func pprintln(s:Name)
+entry:
+    return
 
 func x(arr:[]Name)
 entry:
@@ -4355,6 +4430,7 @@ if_end_1:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4375,6 +4451,8 @@ func x(arr [2]string){
   }
 }`,
 				expected: `func pprintln(s:string)
+entry:
+    return
 
 func x(arr:[2]string)
 entry:
@@ -4413,6 +4491,7 @@ if_end_1:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4452,6 +4531,7 @@ range_body_0:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4483,6 +4563,7 @@ range_body_0:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4500,6 +4581,8 @@ func x(z int){
   }
 }`,
 				expected: `func pprintln(i:int)
+entry:
+    return
 
 func x(z:int)
 entry:
@@ -4532,6 +4615,7 @@ switch_1_end:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4558,6 +4642,8 @@ entry:
     return t0
 
 func pprintln(i:int)
+entry:
+    return
 
 func x(z:int)
 entry:
@@ -4590,6 +4676,7 @@ switch_1_end:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4622,6 +4709,7 @@ range_body_0:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4656,6 +4744,7 @@ range_body_0:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4712,6 +4801,7 @@ range_end_1:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4744,6 +4834,7 @@ range_body_0:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4761,6 +4852,8 @@ func f(n Counter) {
 }`,
 				expected: `type Counter int
 func pprintln(k:Counter)
+entry:
+    return
 
 func f(n:Counter)
 entry:
@@ -4782,6 +4875,7 @@ range_body_0:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4815,6 +4909,7 @@ range_body_0:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4828,6 +4923,8 @@ func f(m hashmap[string]int) {
   }
 }`,
 				expected: `func pprintln(k:string, v:int)
+entry:
+    return
 
 func f(m:hashmap[string]int)
 entry:
@@ -4846,6 +4943,7 @@ range_body_0:
     jump range_cond_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4859,6 +4957,8 @@ func f(m map[string]int) {
   }
 }`,
 				expected: `func pprintln(k:string, v:int)
+entry:
+    return
 
 func f(m:map[string]int)
 entry:
@@ -4877,6 +4977,7 @@ range_body_0:
     jump range_cond_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4890,6 +4991,8 @@ func f(m map[string]int) {
   }
 }`,
 				expected: `func pprintln(k:string, v:int)
+entry:
+    return
 
 func f(m:map[string]int)
 entry:
@@ -4907,6 +5010,7 @@ range_body_0:
     jump range_cond_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -4924,6 +5028,8 @@ func f(m map[string]int) {
   }
 }`,
 				expected: `func pprintln(v:int)
+entry:
+    return
 
 func f(m:map[string]int)
 entry:
@@ -4955,6 +5061,7 @@ switch_1_end:
     jump range_cond_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -5354,6 +5461,7 @@ range_body_0:
     jump range_post_0
 
 range_end_0:
+    return
 
 `,
 			},
@@ -5374,11 +5482,14 @@ func f(u User) {
 }
 
 func pprintln(age:int)
+entry:
+    return
 
 func f(u:User)
 entry:
     t0 = field_get u, age
     call pprintln(t0)
+    return
 
 `,
 			},
@@ -5402,6 +5513,8 @@ func f(u User) {
 }
 
 func pprintln(age:int)
+entry:
+    return
 
 func f(u:User)
 entry:
@@ -5410,6 +5523,7 @@ entry:
     field_set u, age -= 1
     t0 = field_get u, age
     call pprintln(t0)
+    return
 
 `,
 			},
@@ -5587,6 +5701,7 @@ range_body_0:
     jump range_post_0
 
 range_end_0:
+    return
 
 func (u:User) getNumbers() -> []int
 entry:
@@ -5637,6 +5752,7 @@ switch_1_end:
     return
 
 for_end_0:
+    return
 
 `,
 			},
@@ -6055,6 +6171,8 @@ func f() int {
 }
 
 func trace(message:string)
+entry:
+    return
 
 func makeUser() -> (u:User)
 entry:
@@ -6122,6 +6240,8 @@ func f() int {
 }
 
 func trace(message:string)
+entry:
+    return
 
 func makeUser(a:int) -> (u:User)
 entry:
@@ -6191,6 +6311,8 @@ func f(u User, v User) int {
 }
 
 func trace(message:string)
+entry:
+    return
 
 func nextValue(n:int) -> int
 entry:
@@ -6498,6 +6620,8 @@ entry:
     return t1
 
 func (u:User) display()
+entry:
+    return
 
 `,
 			},
@@ -6541,6 +6665,17 @@ func main() {
 entry:
     t0 = const_string "Hello World"
     call println(t0)
+    return
+
+`,
+			},
+			{
+				data: `package main
+
+func main() {}`,
+				expected: `func main()
+entry:
+    return
 
 `,
 			},

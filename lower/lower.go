@@ -144,11 +144,29 @@ func (l *Lower) fn(decl *semantic.FuncDecl) *ir.Func {
 	}
 	f.Results = result
 
-	if decl.Body != nil {
+	if decl.Body == nil {
 		f.Label = "entry"
-		_ = l.lower(decl.Body.Stmts, inputConfig{})
+		l.instructions = append(l.instructions, &ir.Return{})
+		l.blocks = append(l.blocks, &ir.Block{
+			Instructions: slices.Clone(l.instructions),
+		})
+		l.instructions = nil
 		f.Blocks = l.blocks
+		return f
 	}
+
+	f.Label = "entry"
+	data := l.lower(decl.Body.Stmts, inputConfig{})
+	if len(decl.Results) == 0 && !data.flowTerminates {
+		// Add implicit return for later use in codegen.
+		// This allows to have consistent return statement at
+		// end of function without return values.
+		if len(l.blocks) > 0 {
+			last := len(l.blocks) - 1
+			l.blocks[last].Instructions = append(l.blocks[last].Instructions, &ir.Return{})
+		}
+	}
+	f.Blocks = l.blocks
 	return f
 }
 
@@ -157,7 +175,8 @@ func (l *Lower) lower(input any, config inputConfig) (data infos) {
 	switch in := input.(type) {
 	case []semantic.Stmt:
 		for _, st := range in {
-			_ = l.lower(st, config)
+			result := l.lower(st, config)
+			data.flowTerminates = result.flowTerminates
 			l.blocks = append(l.blocks, &ir.Block{
 				Instructions: slices.Clone(l.instructions),
 			})
