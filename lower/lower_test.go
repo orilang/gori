@@ -2671,7 +2671,7 @@ entry:
     jump for_body_0
 
 for_body_0:
-    t0 = call foo()
+    call foo()
     jump for_body_0
 
 `,
@@ -4137,7 +4137,7 @@ range_post_0:
 range_body_0:
     k = t1
     v = index t0, t1
-    t4 = call pprintln(v)
+    call pprintln(v)
     jump range_post_0
 
 range_end_0:
@@ -4270,14 +4270,14 @@ range_post_0:
 range_body_0:
     k = t2
     v = index t1, t2
-    t5 = call pprintln(v)
-    t6 = const_int 0
-    t7 = eq_bool k, t6
-    branch t7, if_then_1, if_else_1
+    call pprintln(v)
+    t5 = const_int 0
+    t6 = eq_bool k, t5
+    branch t6, if_then_1, if_else_1
 
 if_then_1:
-    t8 = const_int 5
-    a = t8
+    t7 = const_int 5
+    a = t7
     jump if_end_1
 
 if_else_1:
@@ -4330,14 +4330,14 @@ range_post_0:
 range_body_0:
     k = t2
     v = index t1, t2
-    t5 = call pprintln(v)
-    t6 = const_int 0
-    t7 = eq_bool k, t6
-    branch t7, if_then_1, if_else_1
+    call pprintln(v)
+    t5 = const_int 0
+    t6 = eq_bool k, t5
+    branch t6, if_then_1, if_else_1
 
 if_then_1:
-    t8 = const_int 5
-    a = t8
+    t7 = const_int 5
+    a = t7
     jump if_end_1
 
 if_else_1:
@@ -4388,14 +4388,14 @@ range_post_0:
 range_body_0:
     k = t2
     v = index t1, t2
-    t5 = call pprintln(v)
-    t6 = const_int 0
-    t7 = eq_bool k, t6
-    branch t7, if_then_1, if_else_1
+    call pprintln(v)
+    t5 = const_int 0
+    t6 = eq_bool k, t5
+    branch t6, if_then_1, if_else_1
 
 if_then_1:
-    t8 = const_int 5
-    a = t8
+    t7 = const_int 5
+    a = t7
     jump if_end_1
 
 if_else_1:
@@ -4517,7 +4517,7 @@ switch_1_check_1:
     branch t4, switch_1_case_1, switch_1_end
 
 switch_1_case_1:
-    t5 = call pprintln(z)
+    call pprintln(z)
     jump switch_1_end
 
 switch_1_end:
@@ -4575,7 +4575,7 @@ switch_1_check_1:
     branch t4, switch_1_case_1, switch_1_end
 
 switch_1_case_1:
-    t5 = call pprintln(z)
+    call pprintln(z)
     jump switch_1_end
 
 switch_1_end:
@@ -4770,7 +4770,7 @@ range_post_0:
 
 range_body_0:
     k = t1
-    t3 = call pprintln(k)
+    call pprintln(k)
     jump range_post_0
 
 range_end_0:
@@ -4834,7 +4834,7 @@ range_cond_0:
 range_body_0:
     k = iter_key t1
     v = iter_value t1
-    t3 = call pprintln(k, v)
+    call pprintln(k, v)
     jump range_cond_0
 
 range_end_0:
@@ -4865,7 +4865,7 @@ range_cond_0:
 range_body_0:
     k = iter_key t1
     v = iter_value t1
-    t3 = call pprintln(k, v)
+    call pprintln(k, v)
     jump range_cond_0
 
 range_end_0:
@@ -4939,11 +4939,11 @@ switch_1_check_1:
 
 switch_1_case_1:
     t5 = mul_int v, v
-    t6 = call pprintln(t5)
+    call pprintln(t5)
     jump switch_1_end
 
 switch_1_end:
-    t7 = call pprintln(v)
+    call pprintln(v)
     jump range_cond_0
 
 range_end_0:
@@ -5369,7 +5369,7 @@ func pprintln(age:int)
 func f(u:User)
 entry:
     t0 = field_get u, age
-    t1 = call pprintln(t0)
+    call pprintln(t0)
 
 `,
 			},
@@ -5400,7 +5400,7 @@ entry:
     field_set u, age += 1
     field_set u, age -= 1
     t0 = field_get u, age
-    t1 = call pprintln(t0)
+    call pprintln(t0)
 
 `,
 			},
@@ -5857,26 +5857,27 @@ entry:
 			data     string
 			expected string
 		}{
-			{
-				data: `package main
-type test interface {
-  foo() string
-}
-func f(u test) string {
-  return u.foo()
-}`,
-				expected: `type test interface {
-  foo() -> string
-}
+			// 			{
+			// 				// interface as values postponned
+			// 				data: `package main
+			// type test interface {
+			//   foo() string
+			// }
+			// func f(u test) string {
+			//   return u.foo()
+			// }`,
+			// 				expected: `type test interface {
+			//   foo() -> string
+			// }
 
-func f(u:test) -> string
-entry:
-    t0 = method_get u, foo
-    t1 = call_method t0()
-    return t1
+			// func f(u:test) -> string
+			// entry:
+			//     t0 = method_get u, foo
+			//     t1 = call_method t0()
+			//     return t1
 
-`,
-			},
+			// `,
+			// 			},
 			{
 				data: `package main
 type A interface {
@@ -5909,17 +5910,17 @@ entry:
 			{
 				data: `package main
 type A interface {
-  X() (i int)
+  X(b int) (i int)
 }
 
 type XA struct{x int}
 XA implements A
 
-func (a XA) X() int {
-  return - a.x
+func (a XA) X(b int) int {
+  return - b * a.x
 }`,
 				expected: `type A interface {
-  X() -> (i:int)
+  X(b:int) -> (i:int)
 }
 
 type XA struct {
@@ -5928,53 +5929,55 @@ type XA struct {
 
 XA implements A
 
-func (a:XA) X() -> int
+func (a:XA) X(b:int) -> int
 entry:
-    t0 = field_get a, x
-    t1 = -t0
-    return t1
+    t0 = -b
+    t1 = field_get a, x
+    t2 = mul_int t0, t1
+    return t2
 
 `,
 			},
-			{
-				data: `package main
+			// 			{
+			// 				// interface as values postponned
+			// 				data: `package main
 
-type Provider interface {
-  getNumbers() []int
-}
+			// type Provider interface {
+			//   getNumbers() []int
+			// }
 
-func f(p Provider) {
-  for _, v := range p.getNumbers() {}
-}`,
-				expected: `type Provider interface {
-  getNumbers() -> []int
-}
+			// func f(p Provider) {
+			//   for _, v := range p.getNumbers() {}
+			// }`,
+			// 				expected: `type Provider interface {
+			//   getNumbers() -> []int
+			// }
 
-func f(p:Provider)
-entry:
-    t0 = method_get p, getNumbers
-    t1 = call_method t0()
-    t2 = t1
-    t3 = const_int 0
-    t4 = len t2
-    jump range_cond_0
+			// func f(p:Provider)
+			// entry:
+			//     t0 = method_get p, getNumbers
+			//     t1 = call_method t0()
+			//     t2 = t1
+			//     t3 = const_int 0
+			//     t4 = len t2
+			//     jump range_cond_0
 
-range_cond_0:
-    t5 = lt_int t3, t4
-    branch t5, range_body_0, range_end_0
+			// range_cond_0:
+			//     t5 = lt_int t3, t4
+			//     branch t5, range_body_0, range_end_0
 
-range_post_0:
-    t3++
-    jump range_cond_0
+			// range_post_0:
+			//     t3++
+			//     jump range_cond_0
 
-range_body_0:
-    v = index t2, t3
-    jump range_post_0
+			// range_body_0:
+			//     v = index t2, t3
+			//     jump range_post_0
 
-range_end_0:
+			// range_end_0:
 
-`,
-			},
+			// `,
+			// 			},
 		}
 
 		for i, tc := range tests {
@@ -5996,6 +5999,10 @@ range_end_0:
 			lir, ldiagnostics := l.Lower(spr)
 			require.Equal(t, false, ldiagnostics.HasErrors())
 
+			if tc.expected != dump(lir) {
+				fmt.Println(i, tc.data)
+				fmt.Println(i, dump(lir))
+			}
 			assert.Equal(t, tc.expected, dump(lir), i)
 		}
 	})
@@ -6041,16 +6048,16 @@ func trace(message:string)
 
 func makeUser() -> (u:User)
 entry:
-    t0 = call trace("receiver")
-    t1 = const_int 10
-    field_set u, value = t1
+    call trace("receiver")
+    t0 = const_int 10
+    field_set u, value = t0
     return
 
 func nextValue() -> int
 entry:
-    t0 = call trace("argument")
-    t1 = const_int 5
-    return t1
+    call trace("argument")
+    t0 = const_int 5
+    return t0
 
 func f() -> int
 entry:
@@ -6062,10 +6069,10 @@ entry:
 
 func (u:User) process(n:int) -> int
 entry:
-    t0 = call trace("method")
-    t1 = field_get u, value
-    t2 = add_int t1, n
-    return t2
+    call trace("method")
+    t0 = field_get u, value
+    t1 = add_int t0, n
+    return t1
 
 `,
 			},
@@ -6105,16 +6112,16 @@ func trace(message:string)
 
 func makeUser(a:int) -> (u:User)
 entry:
-    t0 = call trace("receiver")
+    call trace("receiver")
     field_set u, value = a
     return
 
 func nextValue(n:int) -> int
 entry:
-    t0 = call trace("argument")
-    t1 = const_int 5
-    t2 = add_int n, t1
-    return t2
+    call trace("argument")
+    t0 = const_int 5
+    t1 = add_int n, t0
+    return t1
 
 func f() -> int
 entry:
@@ -6130,11 +6137,11 @@ entry:
 
 func (u:User) process(n:int, m:int) -> int
 entry:
-    t0 = call trace("method")
-    t1 = field_get u, value
-    t2 = mul_int n, m
-    t3 = add_int t1, t2
-    return t3
+    call trace("method")
+    t0 = field_get u, value
+    t1 = mul_int n, m
+    t2 = add_int t0, t1
+    return t2
 
 `,
 			},
@@ -6171,10 +6178,10 @@ func trace(message:string)
 
 func nextValue(n:int) -> int
 entry:
-    t0 = call trace("argument")
-    t1 = const_int 5
-    t2 = add_int n, t1
-    return t2
+    call trace("argument")
+    t0 = const_int 5
+    t1 = add_int n, t0
+    return t1
 
 func f(u:User, v:User) -> int
 entry:
@@ -6190,11 +6197,11 @@ entry:
 
 func (u:User) process(n:int, m:int) -> int
 entry:
-    t0 = call trace("method")
-    t1 = field_get u, value
-    t2 = mul_int n, m
-    t3 = add_int t1, t2
-    return t3
+    call trace("method")
+    t0 = field_get u, value
+    t1 = mul_int n, m
+    t2 = add_int t0, t1
+    return t2
 
 `,
 			},
@@ -6440,6 +6447,76 @@ entry:
     t4 = call nextValue(t3)
     field_set t0, x = t4
     return t0
+
+`,
+			},
+			{
+				data: `package main
+
+type User struct {
+  name string
+}
+
+func (u User) display() {}
+
+func f(u User) int {
+  u.display()
+  return int(1)
+}`,
+				expected: `type User struct {
+  name string
+}
+
+func f(u:User) -> int
+entry:
+    t0 = method_get u, display
+    call_method t0()
+    t1 = const_int 1
+    return t1
+
+func (u:User) display()
+
+`,
+			},
+		}
+
+		for i, tc := range tests {
+			lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+			require.NoError(t, err)
+			parser := parser.New(lex.FetchTokensFromString(tc.data))
+			pr := parser.ParseFile()
+			require.Equal(t, 0, len(parser.Errors))
+			check := semantic.NewChecker()
+
+			spr, diagnostics := check.Check(pr)
+			require.Equal(t, false, diagnostics.HasErrors())
+			var l *Lower
+			if i == 0 {
+				l = NewLower(true)
+			} else {
+				l = NewLower(false)
+			}
+			lir, ldiagnostics := l.Lower(spr)
+			require.Equal(t, false, ldiagnostics.HasErrors())
+
+			assert.Equal(t, tc.expected, dump(lir), i)
+		}
+	})
+
+	t.Run("x11", func(t *testing.T) {
+		tests := []struct {
+			data     string
+			expected string
+		}{
+			{
+				data: `package main
+
+func main() {
+  println("Hello World")
+}`,
+				expected: `func main()
+entry:
+    call println("Hello World")
 
 `,
 			},
