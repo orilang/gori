@@ -1142,7 +1142,7 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 		value := l.lower(expr.Value, inputConfig{})
 		t := fmt.Sprintf("t%d", l.tIndex)
 		l.tIndex++
-		l.instructions = append(l.instructions, &ir.Const{
+		l.instructions = append(l.instructions, &ir.Convert{
 			Result: t,
 			Type:   expr.To.String(),
 			Value:  singleValue(value.values),

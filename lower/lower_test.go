@@ -36,8 +36,8 @@ entry:
 
 func main()
 entry:
-    t0 = const_int 1
-    t1 = const_int 2
+    t0 = convert_int 1
+    t1 = convert_int 2
     t2 = call multiply(t0, t1)
     x = t2
 
@@ -59,8 +59,8 @@ entry:
 
 func main()
 entry:
-    t0 = const_int 1
-    t1 = const_int 2
+    t0 = convert_int 1
+    t1 = convert_int 2
     t2 = call add(t0, t1)
     x = t2
 
@@ -82,8 +82,8 @@ entry:
 
 func main()
 entry:
-    t0 = const_int 1
-    t1 = const_int 2
+    t0 = convert_int 1
+    t1 = convert_int 2
     t2 = call add(t0, t1)
     x = t2
 
@@ -145,8 +145,8 @@ if_end_0:
 
 func main()
 entry:
-    t0 = const_int 1
-    t1 = const_int 2
+    t0 = convert_int 1
+    t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
 
@@ -178,8 +178,8 @@ if_else_0:
 
 func main()
 entry:
-    t0 = const_int 1
-    t1 = const_int 2
+    t0 = convert_int 1
+    t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
 
@@ -202,10 +202,10 @@ entry:
 
 func main()
 entry:
-    t0 = const_float64 1
+    t0 = convert_float64 1
     a = t0
-    t1 = const_int a
-    t2 = const_int 2
+    t1 = convert_int a
+    t2 = convert_int 2
     t3 = call add(t1, t2)
     x = t3
 
@@ -227,7 +227,7 @@ func main() {
 }`,
 				expected: `func f(a:int, b:int) -> (c:int)
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     t1 = gt_bool a, t0
     branch t1, if_then_0, if_else_0
 
@@ -235,14 +235,14 @@ if_then_0:
     return a
 
 if_else_0:
-    t2 = const_int 1
+    t2 = convert_int 1
     x = t2
     return b
 
 func main()
 entry:
-    t0 = const_int 1
-    t1 = const_int 2
+    t0 = convert_int 1
+    t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
 
@@ -273,8 +273,8 @@ if_end_0:
 
 func main()
 entry:
-    t0 = const_int 1
-    t1 = const_int 2
+    t0 = convert_int 1
+    t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
 
@@ -299,32 +299,32 @@ func main() {
 }`,
 				expected: `func f(a:int, b:int) -> (c:int)
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     t1 = gt_bool a, t0
     branch t1, if_then_0, if_else_0
 
 if_then_0:
-    t2 = const_int 2
+    t2 = convert_int 2
     t3 = lt_bool a, t2
     branch t3, if_then_1, if_end_1
 
 if_then_1:
-    t4 = const_int 1
+    t4 = convert_int 1
     return t4
 
 if_end_1:
-    t5 = const_int 0
+    t5 = convert_int 0
     return t5
 
 if_else_0:
-    t6 = const_int 1
+    t6 = convert_int 1
     x = t6
     return b
 
 func main()
 entry:
-    t0 = const_int 1
-    t1 = const_int 2
+    t0 = convert_int 1
+    t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
 
@@ -347,9 +347,9 @@ func main() {
 }`,
 				expected: `func f(a:int, b:int) -> (c:int)
 entry:
-    t0 = const_int 1
+    t0 = convert_int 1
     c = t0
-    t1 = const_int 0
+    t1 = convert_int 0
     t2 = gt_bool a, t1
     branch t2, if_then_0, if_else_0
 
@@ -365,8 +365,8 @@ if_end_0:
 
 func main()
 entry:
-    t0 = const_int 1
-    t1 = const_int 2
+    t0 = convert_int 1
+    t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
 
@@ -404,8 +404,8 @@ if_end_0:
 
 func main()
 entry:
-    t0 = const_int 1
-    t1 = const_int 2
+    t0 = convert_int 1
+    t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
 
@@ -443,8 +443,8 @@ if_end_0:
 
 func main()
 entry:
-    t0 = const_int 1
-    t1 = const_int 2
+    t0 = convert_int 1
+    t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
 
@@ -480,7 +480,7 @@ if_else_0:
     branch t1, if_then_1, if_else_1
 
 if_then_1:
-    t2 = const_int 1
+    t2 = convert_int 1
     t3 = -t2
     c = t3
     jump if_end_1
@@ -497,8 +497,8 @@ if_end_0:
 
 func main()
 entry:
-    t0 = const_int 1
-    t1 = const_int 2
+    t0 = convert_int 1
+    t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
 
@@ -535,7 +535,7 @@ if_else_0:
 
 if_then_1:
     t2 = -1
-    t3 = const_int t2
+    t3 = convert_int t2
     c = t3
     jump if_end_1
 
@@ -551,8 +551,8 @@ if_end_0:
 
 func main()
 entry:
-    t0 = const_int 1
-    t1 = const_int 2
+    t0 = convert_int 1
+    t1 = convert_int 2
     t2 = call f(t0, t1)
     x = t2
 
@@ -616,7 +616,7 @@ func main() {
 entry:
     a = true
     b = true
-    t0 = const_int 0
+    t0 = convert_int 0
     d = t0
     branch a, if_then_0, if_else_0
 
@@ -627,7 +627,7 @@ if_then_1:
     return
 
 if_end_1:
-    t1 = const_int 1
+    t1 = convert_int 1
     d = t1
     jump if_end_0
 
@@ -794,36 +794,36 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
 
 switch_0_check_1:
-    t2 = const_int 1
+    t2 = convert_int 1
     t1 = eq_bool a, t2
     branch t1, switch_0_case_1, switch_0_check_2
 
 switch_0_check_2:
-    t3 = const_int 2
+    t3 = convert_int 2
     t1 = eq_bool a, t3
     branch t1, switch_0_case_1, switch_0_check_3
 
 switch_0_check_3:
-    t4 = const_int 3
+    t4 = convert_int 3
     t1 = eq_bool a, t4
     branch t1, switch_0_case_3, switch_0_end
 
 switch_0_case_1:
-    t5 = const_int 1
+    t5 = convert_int 1
     a = t5
     jump switch_0_end
 
 switch_0_case_3:
-    t6 = const_int 1
+    t6 = convert_int 1
     a = t6
     jump switch_0_end
 
 switch_0_end:
-    t7 = const_int 2
+    t7 = convert_int 2
     a = t7
 
 `,
@@ -859,38 +859,38 @@ func main() {
 }`,
 				expected: `func foo() -> int
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     return t0
 
 func bar() -> int
 entry:
-    t0 = const_int 1
+    t0 = convert_int 1
     return t0
 
 func baz() -> int
 entry:
-    t0 = const_int 2
+    t0 = convert_int 2
     return t0
 
 func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
-    t1 = const_int 0
+    t1 = convert_int 0
     b = t1
 
 switch_0_check_1:
-    t3 = const_int 1
+    t3 = convert_int 1
     t2 = eq_bool a, t3
     branch t2, switch_0_case_1, switch_0_check_2
 
 switch_0_check_2:
-    t4 = const_int 2
+    t4 = convert_int 2
     t2 = eq_bool a, t4
     branch t2, switch_0_case_2, switch_0_check_3
 
 switch_0_check_3:
-    t5 = const_int 3
+    t5 = convert_int 3
     t2 = eq_bool a, t5
     branch t2, switch_0_case_2, switch_0_default
 
@@ -937,7 +937,7 @@ entry:
 
 func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     t1 = call f(a)
     z = t1
@@ -950,7 +950,7 @@ switch_0_case_1:
     jump switch_0_default
 
 switch_0_default:
-    t3 = const_int 1
+    t3 = convert_int 1
     a = t3
     jump switch_0_end
 
@@ -975,7 +975,7 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
 
 switch_0_check_1:
@@ -983,17 +983,17 @@ switch_0_check_1:
     branch t1, switch_0_case_1, switch_0_default
 
 switch_0_case_1:
-    t2 = const_int 1
+    t2 = convert_int 1
     a = t2
     jump switch_0_end
 
 switch_0_default:
-    t3 = const_int 1
+    t3 = convert_int 1
     a = t3
     jump switch_0_end
 
 switch_0_end:
-    t4 = const_int 2
+    t4 = convert_int 2
     a = t4
 
 `,
@@ -1026,7 +1026,7 @@ entry:
 
 func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     t1 = call f(a)
     z = t1
@@ -1067,7 +1067,7 @@ switch_0_case_4:
     jump switch_0_end
 
 switch_0_default:
-    t7 = const_int 1
+    t7 = convert_int 1
     a = t7
     jump switch_0_end
 
@@ -1101,7 +1101,7 @@ entry:
 
 func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     t1 = call f(a)
     z = t1
@@ -1128,7 +1128,7 @@ switch_0_case_3:
     jump switch_0_end
 
 switch_0_default:
-    t5 = const_int 1
+    t5 = convert_int 1
     a = t5
     jump switch_0_end
 
@@ -1169,7 +1169,7 @@ entry:
 
 func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     t1 = call f(a)
     z = t1
@@ -1224,7 +1224,7 @@ switch_0_case_6:
     jump switch_0_end
 
 switch_0_default:
-    t7 = const_int 1
+    t7 = convert_int 1
     a = t7
     jump switch_0_end
 
@@ -1265,7 +1265,7 @@ entry:
 
 func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
 
 switch_0_check_1:
@@ -1306,7 +1306,7 @@ switch_0_case_4:
     jump switch_0_end
 
 switch_0_default:
-    t9 = const_int 1
+    t9 = convert_int 1
     a = t9
     jump switch_0_end
 
@@ -1347,7 +1347,7 @@ entry:
 
 func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
 
 switch_0_check_1:
@@ -1381,7 +1381,7 @@ switch_0_case_3:
     jump switch_0_default
 
 switch_0_default:
-    t7 = const_int 1
+    t7 = convert_int 1
     a = t7
     jump switch_0_end
 
@@ -1428,7 +1428,7 @@ entry:
 
 func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
 
 switch_0_check_1:
@@ -1462,7 +1462,7 @@ switch_0_case_3:
     jump switch_0_end
 
 switch_0_default:
-    t7 = const_int 1
+    t7 = convert_int 1
     a = t7
     jump switch_0_end
 
@@ -1510,7 +1510,7 @@ entry:
 
 func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     t1 = call f(a)
     z = t1
@@ -1547,7 +1547,7 @@ switch_0_case_1:
     jump switch_0_end
 
 switch_0_default:
-    t3 = const_int 1
+    t3 = convert_int 1
     a = t3
     jump switch_0_end
 
@@ -1591,7 +1591,7 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
 
 switch_0_check_2:
@@ -1599,17 +1599,17 @@ switch_0_check_2:
     branch t1, switch_0_case_2, switch_0_default
 
 switch_0_default:
-    t2 = const_int 1
+    t2 = convert_int 1
     a = t2
     jump switch_0_case_2
 
 switch_0_case_2:
-    t3 = const_int 1
+    t3 = convert_int 1
     a = t3
     jump switch_0_end
 
 switch_0_end:
-    t4 = const_int 2
+    t4 = convert_int 2
     a = t4
 
 `,
@@ -1633,7 +1633,7 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     x = t0
     a = true
 
@@ -1670,9 +1670,9 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     x = t0
-    t1 = const_int 1
+    t1 = convert_int 1
     a = t1
 
 switch_0_check_2:
@@ -1683,7 +1683,7 @@ switch_0_default:
     return
 
 switch_0_case_2:
-    t3 = const_int 1
+    t3 = convert_int 1
     a = t3
     jump switch_0_end
 
@@ -1707,7 +1707,7 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     x = t0
 
 switch_0_check_1:
@@ -1749,7 +1749,7 @@ func main() {
 				expected: `func main()
 entry:
     a = true
-    t0 = const_int 0
+    t0 = convert_int 0
     x = t0
     branch a, if_then_0, if_else_0
 
@@ -1789,7 +1789,7 @@ func main() {
 				expected: `func main()
 entry:
     a = true
-    t0 = const_int 0
+    t0 = convert_int 0
     x = t0
     branch a, if_then_0, if_else_0
 
@@ -1830,9 +1830,9 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
-    t1 = const_int 0
+    t1 = convert_int 0
     x = t1
 
 switch_0_check_1:
@@ -1840,12 +1840,12 @@ switch_0_check_1:
     branch t2, switch_0_case_1, switch_0_default
 
 switch_0_case_1:
-    t3 = const_int 0
+    t3 = convert_int 0
     a = t3
     return
 
 switch_0_default:
-    t4 = const_int 2
+    t4 = convert_int 2
     a = t4
     return
 
@@ -1866,9 +1866,9 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
-    t1 = const_int 0
+    t1 = convert_int 0
     x = t1
 
 switch_0_check_1:
@@ -1879,7 +1879,7 @@ switch_0_case_1:
     return
 
 switch_0_default:
-    t3 = const_int 2
+    t3 = convert_int 2
     a = t3
     jump switch_0_end
 
@@ -1906,12 +1906,12 @@ func f(x int) int {
 entry:
 
 switch_0_check_1:
-    t1 = const_int 1
+    t1 = convert_int 1
     t0 = eq_bool x, t1
     branch t0, switch_0_case_1, switch_0_check_2
 
 switch_0_check_2:
-    t2 = const_int 2
+    t2 = convert_int 2
     t0 = eq_bool x, t2
     branch t0, switch_0_case_2, switch_0_default
 
@@ -1919,11 +1919,11 @@ switch_0_case_1:
     jump switch_0_case_2
 
 switch_0_case_2:
-    t3 = const_int 2
+    t3 = convert_int 2
     return t3
 
 switch_0_default:
-    t4 = const_int 0
+    t4 = convert_int 0
     return t4
 
 `,
@@ -1947,24 +1947,24 @@ func f(x int) int {
 entry:
 
 switch_0_check_1:
-    t1 = const_int 2
+    t1 = convert_int 2
     t0 = eq_bool x, t1
     branch t0, switch_0_case_1, switch_0_check_2
 
 switch_0_check_2:
-    t2 = const_int 1
+    t2 = convert_int 1
     t0 = eq_bool x, t2
     branch t0, switch_0_case_2, switch_0_default
 
 switch_0_case_1:
-    t3 = const_int 2
+    t3 = convert_int 2
     return t3
 
 switch_0_case_2:
     jump switch_0_default
 
 switch_0_default:
-    t4 = const_int 0
+    t4 = convert_int 0
     return t4
 
 `,
@@ -1991,22 +1991,22 @@ func f(x int) {
 entry:
 
 switch_0_check_1:
-    t1 = const_int 0
+    t1 = convert_int 0
     t0 = eq_bool x, t1
     branch t0, switch_0_case_1, switch_0_check_2
 
 switch_0_check_2:
-    t2 = const_int 1
+    t2 = convert_int 1
     t0 = eq_bool x, t2
     branch t0, switch_0_case_2, switch_0_check_3
 
 switch_0_check_3:
-    t3 = const_int 2
+    t3 = convert_int 2
     t0 = eq_bool x, t3
     branch t0, switch_0_case_3, switch_0_default
 
 switch_0_case_1:
-    t4 = const_int 1
+    t4 = convert_int 1
     a = t4
     jump switch_0_end
 
@@ -2045,17 +2045,17 @@ func f(x int) {
 entry:
 
 switch_0_check_2:
-    t1 = const_int 0
+    t1 = convert_int 0
     t0 = eq_bool x, t1
     branch t0, switch_0_case_2, switch_0_check_3
 
 switch_0_check_3:
-    t2 = const_int 1
+    t2 = convert_int 1
     t0 = eq_bool x, t2
     branch t0, switch_0_case_3, switch_0_check_4
 
 switch_0_check_4:
-    t3 = const_int 2
+    t3 = convert_int 2
     t0 = eq_bool x, t3
     branch t0, switch_0_case_4, switch_0_default
 
@@ -2063,7 +2063,7 @@ switch_0_default:
     return
 
 switch_0_case_2:
-    t4 = const_int 1
+    t4 = convert_int 1
     a = t4
     jump switch_0_end
 
@@ -2129,14 +2129,14 @@ entry:
 
 func test2() -> int
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     return t0
 
 func f()
 entry:
     t0 = const_string "no"
     t1 = t0
-    t2 = const_int 1
+    t2 = convert_int 1
     t3 = t2
     a = t1
     b = t3
@@ -2168,7 +2168,7 @@ entry:
 
 func test2() -> int
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     return t0
 
 func f()
@@ -2194,7 +2194,7 @@ func f() {
 				expected: `func test() -> (string, int)
 entry:
     t0 = const_string "yes"
-    t1 = const_int 1
+    t1 = convert_int 1
     return t0, t1
 
 func f()
@@ -2217,7 +2217,7 @@ func f() {
 				expected: `func test() -> (string, int)
 entry:
     t0 = const_string "yes"
-    t1 = const_int 1
+    t1 = convert_int 1
     return t0, t1
 
 func f()
@@ -2238,7 +2238,7 @@ func f() {
 }`,
 				expected: `func test() -> int
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     return t0
 
 func f()
@@ -2258,8 +2258,8 @@ func f() {
 }`,
 				expected: `func test() -> (int, int)
 entry:
-    t0 = const_int 0
-    t1 = const_int 1
+    t0 = convert_int 0
+    t1 = convert_int 1
     return t0, t1
 
 func f()
@@ -2279,8 +2279,8 @@ func f() {
 }`,
 				expected: `func test() -> (int, int)
 entry:
-    t0 = const_int 0
-    t1 = const_int 1
+    t0 = convert_int 0
+    t1 = convert_int 1
     return t0, t1
 
 func f()
@@ -2297,9 +2297,9 @@ func f() {
 }`,
 				expected: `func f()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     t1 = t0
-    t2 = const_int 1
+    t2 = convert_int 1
     t3 = t2
     a = t1
     b = t3
@@ -2317,8 +2317,8 @@ func f() {
 }`,
 				expected: `func test() -> (int, int)
 entry:
-    t0 = const_int 0
-    t1 = const_int 1
+    t0 = convert_int 0
+    t1 = convert_int 1
     return t0, t1
 
 func f()
@@ -2339,13 +2339,13 @@ func f() {
 }`,
 				expected: `func test() -> (int, int)
 entry:
-    t0 = const_int 0
-    t1 = const_int 1
+    t0 = convert_int 0
+    t1 = convert_int 1
     return t0, t1
 
 func f()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     t1 = call test()
     a = extract t1, 0
@@ -2360,18 +2360,18 @@ func f() {
 }`,
 				expected: `func f()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     t1 = t0
-    t2 = const_int 1
+    t2 = convert_int 1
     t3 = t2
-    t4 = const_int 2
+    t4 = convert_int 2
     t5 = t4
     a = t1
     b = t3
     c = t5
-    t6 = const_int 0
+    t6 = convert_int 0
     t7 = t6
-    t8 = const_int 1
+    t8 = convert_int 1
     t9 = t8
     a = t7
     b = t9
@@ -2399,14 +2399,14 @@ entry:
 
 func test2() -> int
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     return t0
 
 func f()
 entry:
     t0 = const_string "no"
     t1 = t0
-    t2 = const_int 1
+    t2 = convert_int 1
     t3 = t2
     a = t1
     b = t3
@@ -2431,7 +2431,7 @@ func f() {
 				expected: `func test1() -> (a:string, b:int)
 entry:
     t0 = const_string "yes"
-    t1 = const_int 0
+    t1 = convert_int 0
     return t0, t1
 
 func f()
@@ -2455,17 +2455,17 @@ func f() {
 }`,
 				expected: `func test(a:int) -> (b:int, c:int)
 entry:
-    t0 = const_int 0
-    t1 = const_int 1
+    t0 = convert_int 0
+    t1 = convert_int 1
     return t0, t1
 
 func f()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = const_int t0
-    t1 = const_int 0
+    t1 = convert_int 0
     b = const_int t1
-    t2 = const_int 0
+    t2 = convert_int 0
     t3 = call test(t2)
     a = extract t3, 0
     b = extract t3, 1
@@ -2480,9 +2480,9 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    t0 = const_int 1
+    t0 = convert_int 1
     t1 = t0
-    t2 = const_int 2
+    t2 = convert_int 2
     t3 = t2
     a = t1
     b = t3
@@ -2505,18 +2505,18 @@ func f() {
 }`,
 				expected: `func test(a:int) -> (b:int, c:int)
 entry:
-    t0 = const_int 0
-    t1 = const_int 1
+    t0 = convert_int 0
+    t1 = convert_int 1
     return t0, t1
 
 func f()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     t1 = call test(t0)
     a = extract t1, 0
     b = extract t1, 1
     t2 = b
-    t3 = const_int 3
+    t3 = convert_int 3
     t4 = t3
     a = t2
     b = t4
@@ -2545,13 +2545,13 @@ func f() {
 }`,
 				expected: `func test(a:int) -> (b:int, c:int)
 entry:
-    t0 = const_int 0
-    t1 = const_int 1
+    t0 = convert_int 0
+    t1 = convert_int 1
     return t0, t1
 
 func foo() -> int
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     return t0
 
 func bar(a:int) -> int
@@ -2560,12 +2560,12 @@ entry:
 
 func foo1(a:int) -> int
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     return t0
 
 func f()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     t1 = call test(t0)
     a = extract t1, 0
     b = extract t1, 1
@@ -2594,13 +2594,13 @@ func f() {
 }`,
 				expected: `func test(a:int) -> (b:int, c:int)
 entry:
-    t0 = const_int 0
-    t1 = const_int 1
+    t0 = convert_int 0
+    t1 = convert_int 1
     return t0, t1
 
 func f()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     t1 = call test(t0)
     a = extract t1, 0
     b = extract t1, 1
@@ -2703,7 +2703,7 @@ entry:
     jump for_body_0
 
 for_body_0:
-    t0 = const_int 5
+    t0 = convert_int 5
     t1 = eq_bool a, t0
     branch t1, if_then_1, if_else_1
 
@@ -2711,7 +2711,7 @@ if_then_1:
     jump for_body_0
 
 if_else_1:
-    t2 = const_int 6
+    t2 = convert_int 6
     t3 = gt_bool a, t2
     branch t3, if_then_2, if_end_2
 
@@ -2745,7 +2745,7 @@ entry:
     jump for_body_0
 
 for_body_0:
-    t0 = const_int 5
+    t0 = convert_int 5
     t1 = eq_bool a, t0
     branch t1, if_then_1, if_else_1
 
@@ -2753,7 +2753,7 @@ if_then_1:
     jump for_body_0
 
 if_else_1:
-    t2 = const_int 6
+    t2 = convert_int 6
     t3 = gt_bool a, t2
     branch t3, if_then_2, if_end_2
 
@@ -2791,7 +2791,7 @@ entry:
     jump for_body_0
 
 for_body_0:
-    t0 = const_int 5
+    t0 = convert_int 5
     t1 = eq_bool a, t0
     branch t1, if_then_1, if_else_1
 
@@ -2799,7 +2799,7 @@ if_then_1:
     jump for_body_0
 
 if_else_1:
-    t2 = const_int 6
+    t2 = convert_int 6
     t3 = gt_bool a, t2
     branch t3, if_then_2, if_end_2
 
@@ -2810,7 +2810,7 @@ if_end_2:
     jump if_end_1
 
 if_end_1:
-    t4 = const_int 3
+    t4 = convert_int 3
     t5 = eq_bool a, t4
     branch t5, if_then_3, if_else_3
 
@@ -2818,7 +2818,7 @@ if_then_3:
     jump for_body_0
 
 if_else_3:
-    t6 = const_int 4
+    t6 = convert_int 4
     t7 = gt_bool a, t6
     branch t7, if_then_4, if_end_4
 
@@ -2863,22 +2863,22 @@ for_body_0:
     jump switch_1_check_1
 
 switch_1_check_1:
-    t1 = const_int 1
+    t1 = convert_int 1
     t0 = eq_bool a, t1
     branch t0, switch_1_case_1, switch_1_check_2
 
 switch_1_check_2:
-    t2 = const_int 2
+    t2 = convert_int 2
     t0 = eq_bool a, t2
     branch t0, switch_1_case_2, switch_1_check_3
 
 switch_1_check_3:
-    t3 = const_int 3
+    t3 = convert_int 3
     t0 = eq_bool a, t3
     branch t0, switch_1_case_3, switch_1_check_4
 
 switch_1_check_4:
-    t4 = const_int 5
+    t4 = convert_int 5
     t0 = eq_bool a, t4
     branch t0, switch_1_case_4, switch_1_check_5
 
@@ -2906,7 +2906,7 @@ switch_1_end:
     jump for_end_0
 
 for_end_0:
-    t5 = const_int 1
+    t5 = convert_int 1
     return t5
 
 `,
@@ -2933,17 +2933,17 @@ func f(x int) int {
 entry:
 
 switch_0_check_1:
-    t1 = const_int 0
+    t1 = convert_int 0
     t0 = eq_bool x, t1
     branch t0, switch_0_case_1, switch_0_check_2
 
 switch_0_check_2:
-    t2 = const_int 1
+    t2 = convert_int 1
     t0 = eq_bool x, t2
     branch t0, switch_0_case_2, switch_0_check_3
 
 switch_0_check_3:
-    t3 = const_int 2
+    t3 = convert_int 2
     t0 = eq_bool x, t3
     branch t0, switch_0_case_3, switch_0_default
 
@@ -2954,11 +2954,11 @@ switch_0_case_2:
     jump switch_0_case_3
 
 switch_0_case_3:
-    t4 = const_int 2
+    t4 = convert_int 2
     return t4
 
 switch_0_default:
-    t5 = const_int 0
+    t5 = convert_int 0
     return t5
 
 `,
@@ -3078,7 +3078,7 @@ for_cond_0:
     branch t0, for_body_0, for_end_0
 
 for_body_0:
-    t1 = const_int 5
+    t1 = convert_int 5
     t2 = eq_bool a, t1
     branch t2, if_then_1, if_end_1
 
@@ -3115,7 +3115,7 @@ for_cond_0:
     branch t0, for_body_0, for_end_0
 
 for_body_0:
-    t1 = const_int 5
+    t1 = convert_int 5
     t2 = eq_bool a, t1
     branch t2, if_then_1, if_else_1
 
@@ -3123,7 +3123,7 @@ if_then_1:
     jump for_cond_0
 
 if_else_1:
-    t3 = const_int 6
+    t3 = convert_int 6
     t4 = gt_bool a, t3
     branch t4, if_then_2, if_end_2
 
@@ -3162,7 +3162,7 @@ for_cond_0:
     branch t0, for_body_0, for_end_0
 
 for_body_0:
-    t1 = const_int 5
+    t1 = convert_int 5
     t2 = eq_bool a, t1
     branch t2, if_then_1, if_else_1
 
@@ -3170,7 +3170,7 @@ if_then_1:
     jump for_cond_0
 
 if_else_1:
-    t3 = const_int 6
+    t3 = convert_int 6
     t4 = gt_bool a, t3
     branch t4, if_then_2, if_end_2
 
@@ -3205,7 +3205,7 @@ for_cond_0:
     branch t0, for_body_0, for_end_0
 
 for_body_0:
-    t1 = const_int 1
+    t1 = convert_int 1
     a += t1
     jump for_end_0
 
@@ -3235,7 +3235,7 @@ for_body_0:
     branch x, if_then_1, if_end_1
 
 if_then_1:
-    t1 = const_int 1
+    t1 = convert_int 1
     a += t1
     jump if_end_1
 
@@ -3267,7 +3267,7 @@ for_cond_0:
     branch t0, for_body_0, for_end_0
 
 for_body_0:
-    t1 = const_int 1
+    t1 = convert_int 1
     a += t1
     branch x, if_then_1, if_else_1
 
@@ -3333,7 +3333,7 @@ for_cond_0:
     branch t0, for_body_0, for_end_0
 
 for_body_0:
-    t1 = const_int 5
+    t1 = convert_int 5
     t2 = eq_bool a, t1
     branch t2, if_then_1, if_else_1
 
@@ -3417,15 +3417,15 @@ switch_1_check_2:
     branch t1, switch_1_case_2, switch_1_default
 
 switch_1_default:
-    t2 = const_int 0
+    t2 = convert_int 0
     return t2
 
 switch_1_case_2:
-    t3 = const_int 1
+    t3 = convert_int 1
     return t3
 
 for_end_0:
-    t4 = const_int 2
+    t4 = convert_int 2
     return t4
 
 `,
@@ -3463,11 +3463,11 @@ switch_1_case_1:
     return x
 
 switch_1_default:
-    t1 = const_int 2
+    t1 = convert_int 2
     return t1
 
 for_end_0:
-    t2 = const_int 3
+    t2 = convert_int 3
     return t2
 
 `,
@@ -3484,7 +3484,7 @@ func x() int {
 }`,
 				expected: `func x() -> int
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     jump for_cond_0
 
@@ -3497,7 +3497,7 @@ for_post_0:
     jump for_cond_0
 
 for_body_0:
-    t2 = const_int 2
+    t2 = convert_int 2
     t3 = eq_bool a, t2
     branch t3, if_then_1, if_end_1
 
@@ -3508,7 +3508,7 @@ if_end_1:
     jump for_post_0
 
 for_end_0:
-    t4 = const_int 1
+    t4 = convert_int 1
     return t4
 
 `,
@@ -3533,7 +3533,7 @@ func x() (b int) {
 }`,
 				expected: `func x() -> (b:int)
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     jump for_cond_0
 
@@ -3549,22 +3549,22 @@ for_body_0:
     jump switch_1_check_1
 
 switch_1_check_1:
-    t3 = const_int 1
+    t3 = convert_int 1
     t2 = eq_bool a, t3
     branch t2, switch_1_case_1, switch_1_check_2
 
 switch_1_check_2:
-    t4 = const_int 2
+    t4 = convert_int 2
     t2 = eq_bool a, t4
     branch t2, switch_1_case_2, switch_1_check_3
 
 switch_1_check_3:
-    t5 = const_int 3
+    t5 = convert_int 3
     t2 = eq_bool a, t5
     branch t2, switch_1_case_3, switch_1_check_4
 
 switch_1_check_4:
-    t6 = const_int 5
+    t6 = convert_int 5
     t2 = eq_bool a, t6
     branch t2, switch_1_case_4, switch_1_check_5
 
@@ -3592,7 +3592,7 @@ switch_1_end:
     jump for_post_0
 
 for_end_0:
-    t7 = const_int 1
+    t7 = convert_int 1
     return t7
 
 `,
@@ -3629,7 +3629,7 @@ func x() (b int) {
 }`,
 				expected: `func x() -> (b:int)
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     jump for_cond_0
 
@@ -3645,22 +3645,22 @@ for_body_0:
     jump switch_1_check_1
 
 switch_1_check_1:
-    t3 = const_int 1
+    t3 = convert_int 1
     t2 = eq_bool a, t3
     branch t2, switch_1_case_1, switch_1_check_2
 
 switch_1_check_2:
-    t4 = const_int 2
+    t4 = convert_int 2
     t2 = eq_bool a, t4
     branch t2, switch_1_case_2, switch_1_check_3
 
 switch_1_check_3:
-    t5 = const_int 3
+    t5 = convert_int 3
     t2 = eq_bool a, t5
     branch t2, switch_1_case_3, switch_1_check_4
 
 switch_1_check_4:
-    t6 = const_int 5
+    t6 = convert_int 5
     t2 = eq_bool a, t6
     branch t2, switch_1_case_4, switch_1_check_5
 
@@ -3688,22 +3688,22 @@ switch_1_end:
     jump switch_2_check_1
 
 switch_2_check_1:
-    t8 = const_int 1
+    t8 = convert_int 1
     t7 = eq_bool a, t8
     branch t7, switch_2_case_1, switch_2_check_2
 
 switch_2_check_2:
-    t9 = const_int 2
+    t9 = convert_int 2
     t7 = eq_bool a, t9
     branch t7, switch_2_case_2, switch_2_check_3
 
 switch_2_check_3:
-    t10 = const_int 3
+    t10 = convert_int 3
     t7 = eq_bool a, t10
     branch t7, switch_2_case_3, switch_2_check_4
 
 switch_2_check_4:
-    t11 = const_int 5
+    t11 = convert_int 5
     t7 = eq_bool a, t11
     branch t7, switch_2_case_4, switch_2_check_5
 
@@ -3731,7 +3731,7 @@ switch_2_end:
     jump for_post_0
 
 for_end_0:
-    t12 = const_int 1
+    t12 = convert_int 1
     return t12
 
 `,
@@ -3746,17 +3746,17 @@ func x() {
 }`,
 				expected: `func x()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     jump for_cond_0
 
 for_cond_0:
-    t1 = const_int 10
+    t1 = convert_int 10
     t2 = lt_bool a, t1
     branch t2, for_body_0, for_end_0
 
 for_post_0:
-    t3 = const_int 1
+    t3 = convert_int 1
     a += t3
     jump for_cond_0
 
@@ -3779,24 +3779,24 @@ func x() {
 }`,
 				expected: `func x()
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     b = t0
-    t1 = const_int 0
+    t1 = convert_int 0
     a = t1
     jump for_cond_0
 
 for_cond_0:
-    t2 = const_int 10
+    t2 = convert_int 10
     t3 = lt_bool a, t2
     branch t3, for_body_0, for_end_0
 
 for_post_0:
-    t4 = const_int 1
+    t4 = convert_int 1
     a += t4
     jump for_cond_0
 
 for_body_0:
-    t5 = const_int 1
+    t5 = convert_int 1
     b += t5
     jump for_end_0
 
@@ -3818,19 +3818,19 @@ func x(y bool) {
 }`,
 				expected: `func x(y:bool)
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     b = t0
-    t1 = const_int 0
+    t1 = convert_int 0
     a = t1
     jump for_cond_0
 
 for_cond_0:
-    t2 = const_int 10
+    t2 = convert_int 10
     t3 = lt_bool a, t2
     branch t3, for_body_0, for_end_0
 
 for_post_0:
-    t4 = const_int 1
+    t4 = convert_int 1
     a += t4
     jump for_cond_0
 
@@ -3838,7 +3838,7 @@ for_body_0:
     branch y, if_then_1, if_end_1
 
 if_then_1:
-    t5 = const_int 1
+    t5 = convert_int 1
     b += t5
     jump if_end_1
 
@@ -3871,7 +3871,7 @@ func x() (b int) {
 }`,
 				expected: `func x() -> (b:int)
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     jump for_cond_0
 
@@ -3887,22 +3887,22 @@ for_body_0:
     jump switch_1_check_1
 
 switch_1_check_1:
-    t3 = const_int 1
+    t3 = convert_int 1
     t2 = eq_bool a, t3
     branch t2, switch_1_case_1, switch_1_check_2
 
 switch_1_check_2:
-    t4 = const_int 2
+    t4 = convert_int 2
     t2 = eq_bool a, t4
     branch t2, switch_1_case_2, switch_1_check_3
 
 switch_1_check_3:
-    t5 = const_int 3
+    t5 = convert_int 3
     t2 = eq_bool a, t5
     branch t2, switch_1_case_3, switch_1_check_4
 
 switch_1_check_4:
-    t6 = const_int 5
+    t6 = convert_int 5
     t2 = eq_bool a, t6
     branch t2, switch_1_case_4, switch_1_check_5
 
@@ -3935,7 +3935,7 @@ switch_1_end:
     jump for_post_0
 
 for_end_0:
-    t7 = const_int 1
+    t7 = convert_int 1
     return t7
 
 `,
@@ -3984,9 +3984,9 @@ func x(z int){
 }`,
 				expected: `func x(z:int)
 entry:
-    t0 = const_int 10
+    t0 = convert_int 10
     a = t0
-    t1 = const_int 5
+    t1 = convert_int 5
     t2 = t1
     t3 = const_int 0
     jump range_cond_0
@@ -4020,9 +4020,9 @@ func x(z int){
 }`,
 				expected: `func x(z:int)
 entry:
-    t0 = const_int 10
+    t0 = convert_int 10
     a = t0
-    t1 = const_int 5
+    t1 = convert_int 5
     t2 = t1
     t3 = const_int 0
     jump range_cond_0
@@ -4056,9 +4056,9 @@ func x(z int){
 }`,
 				expected: `func x(z:int)
 entry:
-    t0 = const_int 10
+    t0 = convert_int 10
     a = t0
-    t1 = const_int 5
+    t1 = convert_int 5
     t2 = t1
     t3 = const_int 0
     jump range_cond_0
@@ -4092,9 +4092,9 @@ func x(){
 }`,
 				expected: `func x()
 entry:
-    t0 = const_int 10
+    t0 = convert_int 10
     a = t0
-    t1 = const_int 10
+    t1 = convert_int 10
     z = t1
     t2 = z
     t3 = const_int 0
@@ -4164,7 +4164,7 @@ func x(arr [5]int){
 }`,
 				expected: `func x(arr:[5]int)
 entry:
-    t0 = const_int 10
+    t0 = convert_int 10
     a = t0
     t1 = arr
     t2 = const_int 0
@@ -4203,7 +4203,7 @@ func x(arr []int){
 }`,
 				expected: `func x(arr:[]int)
 entry:
-    t0 = const_int 1
+    t0 = convert_int 1
     a = t0
     t1 = arr
     t2 = const_int 0
@@ -4220,17 +4220,17 @@ range_post_0:
 
 range_body_0:
     k = t2
-    t5 = const_int 0
+    t5 = convert_int 0
     t6 = eq_bool k, t5
     branch t6, if_then_1, if_else_1
 
 if_then_1:
-    t7 = const_int 5
+    t7 = convert_int 5
     a = t7
     jump if_end_1
 
 if_else_1:
-    t8 = const_int 5
+    t8 = convert_int 5
     a += t8
     jump if_end_1
 
@@ -4260,7 +4260,7 @@ func x(arr []string){
 
 func x(arr:[]string)
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     t1 = arr
     t2 = const_int 0
@@ -4279,12 +4279,12 @@ range_body_0:
     k = t2
     v = index t1, t2
     call pprintln(v)
-    t5 = const_int 0
+    t5 = convert_int 0
     t6 = eq_bool k, t5
     branch t6, if_then_1, if_else_1
 
 if_then_1:
-    t7 = const_int 5
+    t7 = convert_int 5
     a = t7
     jump if_end_1
 
@@ -4320,7 +4320,7 @@ func pprintln(s:Name)
 
 func x(arr:[]Name)
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     t1 = arr
     t2 = const_int 0
@@ -4339,12 +4339,12 @@ range_body_0:
     k = t2
     v = index t1, t2
     call pprintln(v)
-    t5 = const_int 0
+    t5 = convert_int 0
     t6 = eq_bool k, t5
     branch t6, if_then_1, if_else_1
 
 if_then_1:
-    t7 = const_int 5
+    t7 = convert_int 5
     a = t7
     jump if_end_1
 
@@ -4378,7 +4378,7 @@ func x(arr [2]string){
 
 func x(arr:[2]string)
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     a = t0
     t1 = arr
     t2 = const_int 0
@@ -4397,12 +4397,12 @@ range_body_0:
     k = t2
     v = index t1, t2
     call pprintln(v)
-    t5 = const_int 0
+    t5 = convert_int 0
     t6 = eq_bool k, t5
     branch t6, if_then_1, if_else_1
 
 if_then_1:
-    t7 = const_int 5
+    t7 = convert_int 5
     a = t7
     jump if_end_1
 
@@ -4464,7 +4464,7 @@ func x(z int){
 }`,
 				expected: `func x(z:int)
 entry:
-    t0 = const_int 5
+    t0 = convert_int 5
     t1 = t0
     t2 = const_int 0
     jump range_cond_0
@@ -4503,7 +4503,7 @@ func x(z int){
 
 func x(z:int)
 entry:
-    t0 = const_int 5
+    t0 = convert_int 5
     t1 = t0
     t2 = const_int 0
     jump range_cond_0
@@ -4554,7 +4554,7 @@ func x(z int){
 }`,
 				expected: `func xx() -> int
 entry:
-    t0 = const_int 5
+    t0 = convert_int 5
     return t0
 
 func pprintln(i:int)
@@ -4617,7 +4617,7 @@ range_post_0:
 
 range_body_0:
     k = t1
-    t3 = const_int 0
+    t3 = convert_int 0
     n = t3
     jump range_post_0
 
@@ -4635,7 +4635,7 @@ func f(n int) {
 }`,
 				expected: `func f(n:int)
 entry:
-    t0 = const_int 2
+    t0 = convert_int 2
     t1 = add_int n, t0
     t2 = t1
     t3 = const_int 0
@@ -4651,7 +4651,7 @@ range_post_0:
 
 range_body_0:
     k = t3
-    t5 = const_int 0
+    t5 = convert_int 0
     n = t5
     jump range_post_0
 
@@ -4686,7 +4686,7 @@ range_post_0:
 
 range_body_0:
     k = t1
-    t3 = const_int 5
+    t3 = convert_int 5
     t4 = add_int n, t3
     t5 = t4
     t6 = const_int 0
@@ -4702,12 +4702,12 @@ range_post_1:
 
 range_body_1:
     l = t6
-    t8 = const_int 0
+    t8 = convert_int 0
     n = t8
     jump range_post_1
 
 range_end_1:
-    t9 = const_int 1
+    t9 = convert_int 1
     n = t9
     jump range_post_0
 
@@ -4739,7 +4739,7 @@ range_post_0:
 
 range_body_0:
     k = t1
-    t3 = const_uint 0
+    t3 = convert_uint 0
     n = t3
     jump range_post_0
 
@@ -4941,7 +4941,7 @@ range_body_0:
     jump switch_1_check_1
 
 switch_1_check_1:
-    t4 = const_int 0
+    t4 = convert_int 0
     t3 = eq_bool v, t4
     branch t3, switch_1_case_1, switch_1_end
 
@@ -5098,7 +5098,7 @@ func getName(u User) int {
 func getName(u:User) -> int
 entry:
     t0 = method_get u, name
-    t1 = const_int 1
+    t1 = convert_int 1
     t2 = call_method t0(t1)
     return t2
 
@@ -5437,7 +5437,7 @@ func f(u User) User {
 func values() -> (string, int)
 entry:
     t0 = const_string "John"
-    t1 = const_int 25
+    t1 = convert_int 25
     return t0, t1
 
 func f(u:User) -> User
@@ -5681,14 +5681,14 @@ for_end_2:
     jump switch_1_end
 
 switch_1_default:
-    t1 = const_int 2
+    t1 = convert_int 2
     return t1
 
 switch_1_end:
     jump for_cond_0
 
 for_end_0:
-    t2 = const_int 3
+    t2 = convert_int 3
     return t2
 
 `,
@@ -5751,7 +5751,7 @@ func f(u User) User {
 func values() -> (string, int)
 entry:
     t0 = const_string "John"
-    t1 = const_int 25
+    t1 = convert_int 25
     return t0, t1
 
 func f(u:User) -> User
@@ -5916,7 +5916,7 @@ XA implements A
 
 func (x:XA) X() -> int
 entry:
-    t0 = const_int 0
+    t0 = convert_int 0
     return t0
 
 `,
@@ -6060,7 +6060,7 @@ func makeUser() -> (u:User)
 entry:
     t0 = const_string "receiver"
     call trace(t0)
-    t1 = const_int 10
+    t1 = convert_int 10
     field_set u, value = t1
     return
 
@@ -6068,7 +6068,7 @@ func nextValue() -> int
 entry:
     t0 = const_string "argument"
     call trace(t0)
-    t1 = const_int 5
+    t1 = convert_int 5
     return t1
 
 func f() -> int
@@ -6134,18 +6134,18 @@ func nextValue(n:int) -> int
 entry:
     t0 = const_string "argument"
     call trace(t0)
-    t1 = const_int 5
+    t1 = convert_int 5
     t2 = add_int n, t1
     return t2
 
 func f() -> int
 entry:
-    t0 = const_int 1
+    t0 = convert_int 1
     t1 = call makeUser(t0)
     t2 = method_get t1, process
-    t3 = const_int 2
+    t3 = convert_int 2
     t4 = call nextValue(t3)
-    t5 = const_int 3
+    t5 = convert_int 3
     t6 = call nextValue(t5)
     t7 = call_method t2(t4, t6)
     return t7
@@ -6196,7 +6196,7 @@ func nextValue(n:int) -> int
 entry:
     t0 = const_string "argument"
     call trace(t0)
-    t1 = const_int 5
+    t1 = convert_int 5
     t2 = add_int n, t1
     return t2
 
@@ -6204,10 +6204,10 @@ func f(u:User, v:User) -> int
 entry:
     t0 = method_get u, process
     t1 = method_get v, process
-    t2 = const_int 2
-    t3 = const_int 3
+    t2 = convert_int 2
+    t3 = convert_int 3
     t4 = call_method t1(t2, t3)
-    t5 = const_int 4
+    t5 = convert_int 4
     t6 = call nextValue(t5)
     t7 = call_method t0(t4, t6)
     return t7
@@ -6247,7 +6247,7 @@ func f(p Point) Point {
 func f(p:Point) -> Point
 entry:
     t0 = method_get p, values
-    t1 = const_int 5
+    t1 = convert_int 5
     t2 = call_method t0(t1)
     t3 = extract t2, 0
     field_set p, x = t3
@@ -6319,7 +6319,7 @@ entry:
     t0 = struct_init User
     t1 = const_string "John"
     field_set t0, name = t1
-    t2 = const_int 25
+    t2 = convert_int 25
     field_set t0, age = t2
     return t0
 
@@ -6348,7 +6348,7 @@ entry:
     t0 = struct_init User
     t1 = const_string "John"
     field_set t0, name = t1
-    t2 = const_int 20
+    t2 = convert_int 20
     field_set t0, age = t2
     return t0
 
@@ -6378,7 +6378,7 @@ entry:
     t0 = struct_init User
     t1 = const_string "John"
     field_set t0, name = t1
-    t2 = const_int 35
+    t2 = convert_int 35
     field_set t0, age = t2
     return t0
 
@@ -6456,17 +6456,17 @@ func f() Point {
 
 func nextValue(n:int) -> int
 entry:
-    t0 = const_int 1
+    t0 = convert_int 1
     t1 = add_int n, t0
     return t1
 
 func f() -> Point
 entry:
     t0 = struct_init Point
-    t1 = const_int 2
+    t1 = convert_int 2
     t2 = call nextValue(t1)
     field_set t0, y = t2
-    t3 = const_int 1
+    t3 = convert_int 1
     t4 = call nextValue(t3)
     field_set t0, x = t4
     return t0
@@ -6494,7 +6494,7 @@ func f(u:User) -> int
 entry:
     t0 = method_get u, display
     call_method t0()
-    t1 = const_int 1
+    t1 = convert_int 1
     return t1
 
 func (u:User) display()
