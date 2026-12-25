@@ -1,5 +1,7 @@
 package ir
 
+import "github.com/orilang/gori/semantic"
+
 type Program struct {
 	Types []Instruction
 	Funcs []*Func
@@ -56,6 +58,7 @@ type Call struct {
 	Name   string
 	Args   []string
 	IsFunc bool
+	Symbol semantic.ResolvedSymbol
 }
 
 type CallMethod struct {

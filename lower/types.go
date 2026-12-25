@@ -54,18 +54,19 @@ const (
 )
 
 type infos struct {
-	values         []ir.Value
-	flowTerminates bool
-	isBlank        bool
-	breaks         bool
-	exprKind       exprKind
-	exprType       semantic.Type
-	// Used only when exprKind == exprKindNamedType
-	exprUnderlyingKind      exprKind
+	values                  []ir.Value
+	flowTerminates          bool
+	isBlank                 bool
+	breaks                  bool
+	exprKind                exprKind
+	exprType                semantic.Type
+	exprUnderlyingKind      exprKind // Used only when exprKind == exprKindNamedType
 	isStructFieldAssignment bool
 	isSelectorExprMethod    bool
 	structFieldAssignment   []string
 	methodArgs              []string // only used with isSelectorExprMethod
+	returnsValues           bool     // only used with isSelectorExprMethod
+	symbol                  semantic.ResolvedSymbol
 }
 
 type forStmtKind int

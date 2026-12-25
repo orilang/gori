@@ -1103,6 +1103,7 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 	case *semantic.IdentExpr:
 		data.isBlank = semantic.IsBlank(expr.Value)
 		data.values = append(data.values, ir.Value(expr.Value))
+		data.symbol = expr.Symbol
 		kind, typ, ukind := l.exprTypeKind(expr.Type)
 		data.exprKind = kind
 		data.exprType = typ
@@ -1155,25 +1156,35 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 			}
 		}
 		callee := l.lower(expr.Callee, inputConfig{})
-		t := fmt.Sprintf("t%d", l.tIndex)
-		l.tIndex++
 
 		if callee.isSelectorExprMethod {
-			l.instructions = append(l.instructions, &ir.CallMethod{
-				Result: t,
-				Name:   singleValue(callee.values),
-				Args:   callee.methodArgs,
-			})
+			irc := &ir.CallMethod{
+				Name: singleValue(callee.values),
+				Args: callee.methodArgs,
+			}
+			if callee.returnsValues {
+				t := fmt.Sprintf("t%d", l.tIndex)
+				l.tIndex++
+				irc.Result = t
+				data.values = append(data.values, ir.Value(t))
+			}
+			l.instructions = append(l.instructions, irc)
 		} else {
-			l.instructions = append(l.instructions, &ir.Call{
-				Result: t,
+			irc := &ir.Call{
 				Name:   singleValue(callee.values),
 				Args:   args,
 				IsFunc: expr.IsFunc,
-			})
+				Symbol: callee.symbol,
+			}
+			if expr.ReturnedValueCount > 0 {
+				t := fmt.Sprintf("t%d", l.tIndex)
+				l.tIndex++
+				irc.Result = t
+				data.values = append(data.values, ir.Value(t))
+			}
+			l.instructions = append(l.instructions, irc)
 		}
 
-		data.values = append(data.values, ir.Value(t))
 		kind, typ, ukind := l.exprTypeKind(expr.CalleeType)
 		data.exprKind = kind
 		data.exprType = typ
@@ -1216,6 +1227,7 @@ func (l *Lower) lowerExpr(t semantic.Expr) (data infos) {
 		ex := l.lower(expr.X, inputConfig{})
 		data.isStructFieldAssignment = expr.IsStructFieldAssignment
 		data.isSelectorExprMethod = expr.IsMethod
+		data.returnsValues = expr.ReturnedValueCount > 0
 
 		if expr.IsStructFieldAssignment {
 			var selectors []string

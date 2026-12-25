@@ -57,13 +57,21 @@ func (d *dumper) node(indent int, n any) {
 
 	case *ir.Call:
 		if t.IsFunc {
-			d.line(indent, fmt.Sprintf("%s = call %s(%s)", t.Result, t.Name, strings.Join(t.Args, ", ")))
+			if t.Result != "" {
+				d.line(indent, fmt.Sprintf("%s = call %s(%s)", t.Result, t.Name, strings.Join(t.Args, ", ")))
+				return
+			}
+			d.line(indent, fmt.Sprintf("call %s(%s)", t.Name, strings.Join(t.Args, ", ")))
 		} else {
 			d.line(indent, fmt.Sprintf("%s = %s(%s)", t.Result, t.Name, strings.Join(t.Args, ", ")))
 		}
 
 	case *ir.CallMethod:
-		d.line(indent, fmt.Sprintf("%s = call_method %s(%s)", t.Result, t.Name, strings.Join(t.Args, ", ")))
+		if t.Result != "" {
+			d.line(indent, fmt.Sprintf("%s = call_method %s(%s)", t.Result, t.Name, strings.Join(t.Args, ", ")))
+			return
+		}
+		d.line(indent, fmt.Sprintf("call_method %s(%s)", t.Name, strings.Join(t.Args, ", ")))
 
 	case *ir.MethodGet:
 		d.line(indent, fmt.Sprintf("%s = method_get %s, %s", t.Result, t.X, t.Selector))
