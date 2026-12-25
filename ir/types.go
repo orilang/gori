@@ -53,6 +53,12 @@ type Const struct {
 	Value  string
 }
 
+type Convert struct {
+	Result string
+	Type   string
+	Value  string
+}
+
 type Call struct {
 	Result string
 	Name   string

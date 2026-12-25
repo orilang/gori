@@ -55,6 +55,9 @@ func (d *dumper) node(indent int, n any) {
 	case *ir.Const:
 		d.line(indent, fmt.Sprintf("%s = const_%s %s", t.Result, t.Type, t.Value))
 
+	case *ir.Convert:
+		d.line(indent, fmt.Sprintf("%s = convert_%s %s", t.Result, t.Type, t.Value))
+
 	case *ir.Call:
 		if t.IsFunc {
 			if t.Result != "" {
