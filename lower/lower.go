@@ -919,7 +919,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 			}
 			loopIndex := fmt.Sprintf("t%d", l.tIndex)
 			l.tIndex++
-			l.instructions = append(l.instructions, &ir.Const{
+			l.instructions = append(l.instructions, &ir.Var{
 				Result: loopIndex,
 				Type:   typ,
 				Value:  "0",

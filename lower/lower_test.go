@@ -3988,7 +3988,7 @@ entry:
     a = t0
     t1 = convert_int 5
     t2 = t1
-    t3 = const_int 0
+    t3 = var_int 0
     jump range_cond_0
 
 range_cond_0:
@@ -4024,7 +4024,7 @@ entry:
     a = t0
     t1 = convert_int 5
     t2 = t1
-    t3 = const_int 0
+    t3 = var_int 0
     jump range_cond_0
 
 range_cond_0:
@@ -4060,7 +4060,7 @@ entry:
     a = t0
     t1 = convert_int 5
     t2 = t1
-    t3 = const_int 0
+    t3 = var_int 0
     jump range_cond_0
 
 range_cond_0:
@@ -4097,7 +4097,7 @@ entry:
     t1 = convert_int 10
     z = t1
     t2 = z
-    t3 = const_int 0
+    t3 = var_int 0
     jump range_cond_0
 
 range_cond_0:
@@ -4130,7 +4130,7 @@ func x(arr []string){
 func x(arr:[]string)
 entry:
     t0 = arr
-    t1 = const_int 0
+    t1 = var_int 0
     t2 = len t0
     jump range_cond_0
 
@@ -4167,7 +4167,7 @@ entry:
     t0 = convert_int 10
     a = t0
     t1 = arr
-    t2 = const_int 0
+    t2 = var_int 0
     t3 = len t1
     jump range_cond_0
 
@@ -4206,7 +4206,7 @@ entry:
     t0 = convert_int 1
     a = t0
     t1 = arr
-    t2 = const_int 0
+    t2 = var_int 0
     t3 = len t1
     jump range_cond_0
 
@@ -4263,7 +4263,7 @@ entry:
     t0 = convert_int 0
     a = t0
     t1 = arr
-    t2 = const_int 0
+    t2 = var_int 0
     t3 = len t1
     jump range_cond_0
 
@@ -4323,7 +4323,7 @@ entry:
     t0 = convert_int 0
     a = t0
     t1 = arr
-    t2 = const_int 0
+    t2 = var_int 0
     t3 = len t1
     jump range_cond_0
 
@@ -4381,7 +4381,7 @@ entry:
     t0 = convert_int 0
     a = t0
     t1 = arr
-    t2 = const_int 0
+    t2 = var_int 0
     t3 = len t1
     jump range_cond_0
 
@@ -4435,7 +4435,7 @@ func f()
 entry:
     t0 = call numbers()
     t1 = t0
-    t2 = const_int 0
+    t2 = var_int 0
     t3 = len t1
     jump range_cond_0
 
@@ -4466,7 +4466,7 @@ func x(z int){
 entry:
     t0 = convert_int 5
     t1 = t0
-    t2 = const_int 0
+    t2 = var_int 0
     jump range_cond_0
 
 range_cond_0:
@@ -4505,7 +4505,7 @@ func x(z:int)
 entry:
     t0 = convert_int 5
     t1 = t0
-    t2 = const_int 0
+    t2 = var_int 0
     jump range_cond_0
 
 range_cond_0:
@@ -4563,7 +4563,7 @@ func x(z:int)
 entry:
     t0 = call xx()
     t1 = t0
-    t2 = const_int 0
+    t2 = var_int 0
     jump range_cond_0
 
 range_cond_0:
@@ -4604,7 +4604,7 @@ func f(n int) {
 				expected: `func f(n:int)
 entry:
     t0 = n
-    t1 = const_int 0
+    t1 = var_int 0
     jump range_cond_0
 
 range_cond_0:
@@ -4638,7 +4638,7 @@ entry:
     t0 = convert_int 2
     t1 = add_int n, t0
     t2 = t1
-    t3 = const_int 0
+    t3 = var_int 0
     jump range_cond_0
 
 range_cond_0:
@@ -4673,7 +4673,7 @@ func f(n int) {
 				expected: `func f(n:int)
 entry:
     t0 = n
-    t1 = const_int 0
+    t1 = var_int 0
     jump range_cond_0
 
 range_cond_0:
@@ -4689,7 +4689,7 @@ range_body_0:
     t3 = convert_int 5
     t4 = add_int n, t3
     t5 = t4
-    t6 = const_int 0
+    t6 = var_int 0
     jump range_cond_1
 
 range_cond_1:
@@ -4726,7 +4726,7 @@ func f(n uint) {
 				expected: `func f(n:uint)
 entry:
     t0 = n
-    t1 = const_uint 0
+    t1 = var_uint 0
     jump range_cond_0
 
 range_cond_0:
@@ -4765,7 +4765,7 @@ func pprintln(k:Counter)
 func f(n:Counter)
 entry:
     t0 = n
-    t1 = const_Counter 0
+    t1 = var_Counter 0
     jump range_cond_0
 
 range_cond_0:
@@ -4798,7 +4798,7 @@ func f(n Counter) {
 func f(n:Counter)
 entry:
     t0 = n
-    t1 = const_int 0
+    t1 = var_int 0
     t2 = len t0
     jump range_cond_0
 
@@ -5337,7 +5337,7 @@ func f(u:User)
 entry:
     t0 = field_get u, numbers
     t1 = t0
-    t2 = const_int 0
+    t2 = var_int 0
     t3 = len t1
     jump range_cond_0
 
@@ -5570,7 +5570,7 @@ entry:
     t0 = method_get u, getNumbers
     t1 = call_method t0()
     t2 = t1
-    t3 = const_int 0
+    t3 = var_int 0
     t4 = len t2
     jump range_cond_0
 
@@ -5972,7 +5972,7 @@ entry:
 			//     t0 = method_get p, getNumbers
 			//     t1 = call_method t0()
 			//     t2 = t1
-			//     t3 = const_int 0
+			//     t3 = var_int 0
 			//     t4 = len t2
 			//     jump range_cond_0
 
