@@ -56,7 +56,7 @@ func (l *Lower) decl(decl semantic.Decl, isGlobalType bool) {
 
 	case *semantic.VarDecl:
 		init := l.lower(t.Init, inputConfig{})
-		l.instructions = append(l.instructions, &ir.Const{
+		l.instructions = append(l.instructions, &ir.Var{
 			Result: t.Symbol.Name,
 			Type:   t.Symbol.Type.String(),
 			Value:  singleValue(init.values),

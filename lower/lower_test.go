@@ -2462,9 +2462,9 @@ entry:
 func f()
 entry:
     t0 = convert_int 0
-    a = const_int t0
+    a = var_int t0
     t1 = convert_int 0
-    b = const_int t1
+    b = var_int t1
     t2 = convert_int 0
     t3 = call test(t2)
     a = extract t3, 0
