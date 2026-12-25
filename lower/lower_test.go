@@ -717,11 +717,11 @@ if_else_0:
 			},
 			{
 				data:     &semantic.StringLitExpr{Type: semantic.TInt, Value: "yes"},
-				expected: ir.Value("yes"),
+				expected: ir.Value("t0"),
 			},
 			{
 				data:     &semantic.StringLitExpr{Type: semantic.TString, Value: "yes"},
-				expected: ir.Value("yes"),
+				expected: ir.Value("t0"),
 			},
 			{
 				data:     &semantic.FloatLitExpr{Type: semantic.TFloat, Value: "1.0"},
@@ -2124,7 +2124,8 @@ func f() {
 }`,
 				expected: `func test1() -> string
 entry:
-    return "yes"
+    t0 = const_string "yes"
+    return t0
 
 func test2() -> int
 entry:
@@ -2133,16 +2134,17 @@ entry:
 
 func f()
 entry:
-    t0 = "no"
-    t1 = const_int 1
-    t2 = t1
-    a = t0
-    b = t2
-    t3 = call test1()
-    t4 = t3
-    t5 = call test2()
-    t6 = t5
-    a = t4
+    t0 = const_string "no"
+    t1 = t0
+    t2 = const_int 1
+    t3 = t2
+    a = t1
+    b = t3
+    t4 = call test1()
+    t5 = t4
+    t6 = call test2()
+    t7 = t6
+    a = t5
 
 `,
 			},
@@ -2161,7 +2163,8 @@ func f() {
 }`,
 				expected: `func test1() -> string
 entry:
-    return "yes"
+    t0 = const_string "yes"
+    return t0
 
 func test2() -> int
 entry:
@@ -2190,8 +2193,9 @@ func f() {
 }`,
 				expected: `func test() -> (string, int)
 entry:
-    t0 = const_int 1
-    return "yes", t0
+    t0 = const_string "yes"
+    t1 = const_int 1
+    return t0, t1
 
 func f()
 entry:
@@ -2212,8 +2216,9 @@ func f() {
 }`,
 				expected: `func test() -> (string, int)
 entry:
-    t0 = const_int 1
-    return "yes", t0
+    t0 = const_string "yes"
+    t1 = const_int 1
+    return t0, t1
 
 func f()
 entry:
@@ -2389,7 +2394,8 @@ func f() {
 }`,
 				expected: `func test1() -> string
 entry:
-    return "yes"
+    t0 = const_string "yes"
+    return t0
 
 func test2() -> int
 entry:
@@ -2398,17 +2404,18 @@ entry:
 
 func f()
 entry:
-    t0 = "no"
-    t1 = const_int 1
-    t2 = t1
-    a = t0
-    b = t2
-    t3 = call test1()
-    t4 = t3
-    t5 = call test2()
-    t6 = t5
-    a = t4
-    b = t6
+    t0 = const_string "no"
+    t1 = t0
+    t2 = const_int 1
+    t3 = t2
+    a = t1
+    b = t3
+    t4 = call test1()
+    t5 = t4
+    t6 = call test2()
+    t7 = t6
+    a = t5
+    b = t7
 
 `,
 			},
@@ -2423,8 +2430,9 @@ func f() {
 }`,
 				expected: `func test1() -> (a:string, b:int)
 entry:
-    t0 = const_int 0
-    return "yes", t0
+    t0 = const_string "yes"
+    t1 = const_int 0
+    return t0, t1
 
 func f()
 entry:
@@ -5303,10 +5311,11 @@ type User struct {
 
 func f(u:User) -> string
 entry:
-    field_set u, address, city = "Paris"
-    t0 = field_get u, address
-    t1 = field_get t0, city
-    return t1
+    t0 = const_string "Paris"
+    field_set u, address, city = t0
+    t1 = field_get u, address
+    t2 = field_get t1, city
+    return t2
 
 `,
 			},
@@ -5427,8 +5436,9 @@ func f(u User) User {
 
 func values() -> (string, int)
 entry:
-    t0 = const_int 25
-    return "John", t0
+    t0 = const_string "John"
+    t1 = const_int 25
+    return t0, t1
 
 func f(u:User) -> User
 entry:
@@ -5460,18 +5470,21 @@ func f() (c Data, d Data, e string) {
 
 func f() -> (c:Data, d:Data, e:string)
 entry:
-    t0 = "a"
-    t1 = "b"
-    field_set c, key = t0
-    field_set c, value = t1
-    t2 = field_get c, key
+    t0 = const_string "a"
+    t1 = t0
+    t2 = const_string "b"
     t3 = t2
-    t4 = field_get c, value
+    field_set c, key = t1
+    field_set c, value = t3
+    t4 = field_get c, key
     t5 = t4
-    t6 = "z"
-    field_set d, key = t3
-    field_set d, value = t5
-    e = t6
+    t6 = field_get c, value
+    t7 = t6
+    t8 = const_string "z"
+    t9 = t8
+    field_set d, key = t5
+    field_set d, value = t7
+    e = t9
     return
 
 `,
@@ -5737,8 +5750,9 @@ func f(u User) User {
 
 func values() -> (string, int)
 entry:
-    t0 = const_int 25
-    return "John", t0
+    t0 = const_string "John"
+    t1 = const_int 25
+    return t0, t1
 
 func f(u:User) -> User
 entry:
@@ -5858,7 +5872,7 @@ entry:
 			expected string
 		}{
 			// 			{
-			// 				// interface as values postponned
+			// 				// interface as values postponed
 			// 				data: `package main
 			// type test interface {
 			//   foo() string
@@ -5939,7 +5953,7 @@ entry:
 `,
 			},
 			// 			{
-			// 				// interface as values postponned
+			// 				// interface as values postponed
 			// 				data: `package main
 
 			// type Provider interface {
@@ -5999,10 +6013,6 @@ entry:
 			lir, ldiagnostics := l.Lower(spr)
 			require.Equal(t, false, ldiagnostics.HasErrors())
 
-			if tc.expected != dump(lir) {
-				fmt.Println(i, tc.data)
-				fmt.Println(i, dump(lir))
-			}
 			assert.Equal(t, tc.expected, dump(lir), i)
 		}
 	})
@@ -6048,16 +6058,18 @@ func trace(message:string)
 
 func makeUser() -> (u:User)
 entry:
-    call trace("receiver")
-    t0 = const_int 10
-    field_set u, value = t0
+    t0 = const_string "receiver"
+    call trace(t0)
+    t1 = const_int 10
+    field_set u, value = t1
     return
 
 func nextValue() -> int
 entry:
-    call trace("argument")
-    t0 = const_int 5
-    return t0
+    t0 = const_string "argument"
+    call trace(t0)
+    t1 = const_int 5
+    return t1
 
 func f() -> int
 entry:
@@ -6069,10 +6081,11 @@ entry:
 
 func (u:User) process(n:int) -> int
 entry:
-    call trace("method")
-    t0 = field_get u, value
-    t1 = add_int t0, n
-    return t1
+    t0 = const_string "method"
+    call trace(t0)
+    t1 = field_get u, value
+    t2 = add_int t1, n
+    return t2
 
 `,
 			},
@@ -6112,16 +6125,18 @@ func trace(message:string)
 
 func makeUser(a:int) -> (u:User)
 entry:
-    call trace("receiver")
+    t0 = const_string "receiver"
+    call trace(t0)
     field_set u, value = a
     return
 
 func nextValue(n:int) -> int
 entry:
-    call trace("argument")
-    t0 = const_int 5
-    t1 = add_int n, t0
-    return t1
+    t0 = const_string "argument"
+    call trace(t0)
+    t1 = const_int 5
+    t2 = add_int n, t1
+    return t2
 
 func f() -> int
 entry:
@@ -6137,11 +6152,12 @@ entry:
 
 func (u:User) process(n:int, m:int) -> int
 entry:
-    call trace("method")
-    t0 = field_get u, value
-    t1 = mul_int n, m
-    t2 = add_int t0, t1
-    return t2
+    t0 = const_string "method"
+    call trace(t0)
+    t1 = field_get u, value
+    t2 = mul_int n, m
+    t3 = add_int t1, t2
+    return t3
 
 `,
 			},
@@ -6178,10 +6194,11 @@ func trace(message:string)
 
 func nextValue(n:int) -> int
 entry:
-    call trace("argument")
-    t0 = const_int 5
-    t1 = add_int n, t0
-    return t1
+    t0 = const_string "argument"
+    call trace(t0)
+    t1 = const_int 5
+    t2 = add_int n, t1
+    return t2
 
 func f(u:User, v:User) -> int
 entry:
@@ -6197,11 +6214,12 @@ entry:
 
 func (u:User) process(n:int, m:int) -> int
 entry:
-    call trace("method")
-    t0 = field_get u, value
-    t1 = mul_int n, m
-    t2 = add_int t0, t1
-    return t2
+    t0 = const_string "method"
+    call trace(t0)
+    t1 = field_get u, value
+    t2 = mul_int n, m
+    t3 = add_int t1, t2
+    return t3
 
 `,
 			},
@@ -6299,9 +6317,10 @@ func createUser() User {
 func createUser() -> User
 entry:
     t0 = struct_init User
-    field_set t0, name = "John"
-    t1 = const_int 25
-    field_set t0, age = t1
+    t1 = const_string "John"
+    field_set t0, name = t1
+    t2 = const_int 25
+    field_set t0, age = t2
     return t0
 
 `,
@@ -6327,9 +6346,10 @@ func createUser() User {
 func createUser() -> User
 entry:
     t0 = struct_init User
-    field_set t0, name = "John"
-    t1 = const_int 20
-    field_set t0, age = t1
+    t1 = const_string "John"
+    field_set t0, name = t1
+    t2 = const_int 20
+    field_set t0, age = t2
     return t0
 
 `,
@@ -6356,9 +6376,10 @@ func createUser() User {
 func createUser() -> User
 entry:
     t0 = struct_init User
-    field_set t0, name = "John"
-    t1 = const_int 35
-    field_set t0, age = t1
+    t1 = const_string "John"
+    field_set t0, name = t1
+    t2 = const_int 35
+    field_set t0, age = t2
     return t0
 
 `,
@@ -6397,14 +6418,16 @@ type User struct {
 func f() -> string
 entry:
     t0 = struct_init User
-    field_set t0, name = "John"
-    t1 = struct_init Address
-    field_set t1, city = "Paris"
-    field_set t0, address = t1
+    t1 = const_string "John"
+    field_set t0, name = t1
+    t2 = struct_init Address
+    t3 = const_string "Paris"
+    field_set t2, city = t3
+    field_set t0, address = t2
     u = t0
-    t2 = field_get u, address
-    t3 = field_get t2, city
-    return t3
+    t4 = field_get u, address
+    t5 = field_get t4, city
+    return t5
 
 `,
 			},
@@ -6516,7 +6539,8 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    call println("Hello World")
+    t0 = const_string "Hello World"
+    call println(t0)
 
 `,
 			},
