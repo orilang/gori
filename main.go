@@ -23,6 +23,7 @@ func main() {
 			commands.Parse(),
 			commands.Check(),
 			commands.Lower(),
+			commands.Cgen(),
 		},
 	}
 
