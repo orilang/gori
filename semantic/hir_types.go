@@ -33,6 +33,7 @@ type ResolvedSymbol struct {
 	Name                    string
 	Kind                    SymbolKind
 	Type                    Type
+	BuiltinFunc             BuiltinFuncKind
 	IsBlank                 bool
 	IsFunc                  bool
 	IsMethod                bool
