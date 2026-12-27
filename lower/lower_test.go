@@ -6703,4 +6703,56 @@ entry:
 			assert.Equal(t, tc.expected, dump(lir), i)
 		}
 	})
+
+	t.Run("x12", func(t *testing.T) {
+		tests := []struct {
+			data     string
+			expected string
+		}{
+			{
+				data: `package main
+
+const hw string = "Hello World"
+
+func main() {
+  const he string = "Hello Earth"
+  println(hw)
+  println(he)
+}`,
+				expected: `func main()
+entry:
+    t0 = const_string "Hello World"
+    hw = const_string t0
+    t1 = const_string "Hello Earth"
+    he = const_string t1
+    call println(hw)
+    call println(he)
+    return
+
+`,
+			},
+		}
+
+		for i, tc := range tests {
+			lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+			require.NoError(t, err)
+			parser := parser.New(lex.FetchTokensFromString(tc.data))
+			pr := parser.ParseFile()
+			require.Equal(t, 0, len(parser.Errors))
+			check := semantic.NewChecker()
+
+			spr, diagnostics := check.Check(pr)
+			require.Equal(t, false, diagnostics.HasErrors())
+			var l *Lower
+			if i == 0 {
+				l = NewLower(true)
+			} else {
+				l = NewLower(false)
+			}
+			lir, ldiagnostics := l.Lower(spr)
+			require.Equal(t, false, ldiagnostics.HasErrors())
+
+			assert.Equal(t, tc.expected, dump(lir), i)
+		}
+	})
 }
