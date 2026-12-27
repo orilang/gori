@@ -29,3 +29,4 @@ func (*FieldSet) instrNode()        {}
 func (*InterfaceDecl) instrNode()   {}
 func (*ImplementsDecl) instrNode()  {}
 func (*StructInit) instrNode()      {}
+func (*Dummy) instrNode()           {}
