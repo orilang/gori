@@ -1,0 +1,195 @@
+package cgen
+
+import (
+	"bytes"
+	"errors"
+	"testing"
+
+	"github.com/orilang/gori/ir"
+	"github.com/orilang/gori/lexer"
+	"github.com/orilang/gori/lower"
+	"github.com/orilang/gori/parser"
+	"github.com/orilang/gori/semantic"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestCgen_Cgen(t *testing.T) {
+	t.Run("x1", func(t *testing.T) {
+		tests := []struct {
+			data     string
+			expected string
+		}{
+			{
+				data: `package main
+
+func main() {
+  println("Hello World")
+}`,
+				expected: `#include <stdio.h>
+
+typedef struct {
+	const unsigned char *data;
+	size_t len;
+} ori_string;
+
+static void ori_println(ori_string s) {
+	fwrite(s.data, 1, s.len, stdout);
+	fputc('\n', stdout);
+}
+
+static void ori_main(void) {
+	static const unsigned char t0_data[] = "Hello World";
+
+	const ori_string t0 = {
+		.data = t0_data,
+		.len = sizeof(t0_data) - 1
+	};
+
+	ori_println(t0);
+	return;
+}
+
+int main(void) {
+	ori_main();
+	return 0;
+}
+
+`,
+			},
+			{
+				data: `package main
+
+func main() {
+  println("Hello World")
+  println("Hello Earth")
+}`,
+				expected: `#include <stdio.h>
+
+typedef struct {
+	const unsigned char *data;
+	size_t len;
+} ori_string;
+
+static void ori_println(ori_string s) {
+	fwrite(s.data, 1, s.len, stdout);
+	fputc('\n', stdout);
+}
+
+static void ori_main(void) {
+	static const unsigned char t0_data[] = "Hello World";
+
+	const ori_string t0 = {
+		.data = t0_data,
+		.len = sizeof(t0_data) - 1
+	};
+
+	ori_println(t0);
+	static const unsigned char t1_data[] = "Hello Earth";
+
+	const ori_string t1 = {
+		.data = t1_data,
+		.len = sizeof(t1_data) - 1
+	};
+
+	ori_println(t1);
+	return;
+}
+
+int main(void) {
+	ori_main();
+	return 0;
+}
+
+`,
+			},
+			{
+				data: `package main
+
+func main() {}`,
+				expected: `static void ori_main(void) {
+	return;
+}
+
+int main(void) {
+	ori_main();
+	return 0;
+}
+
+`,
+			},
+		}
+
+		for i, tc := range tests {
+			lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+			require.NoError(t, err)
+			parser := parser.New(lex.FetchTokensFromString(tc.data))
+			pr := parser.ParseFile()
+			require.Equal(t, 0, len(parser.Errors))
+			check := semantic.NewChecker()
+
+			spr, diagnostics := check.Check(pr)
+			require.Equal(t, false, diagnostics.HasErrors())
+
+			l := lower.NewLower(false)
+			lir, ldiagnostics := l.Lower(spr)
+			require.Equal(t, false, ldiagnostics.HasErrors())
+
+			output, cgdiagnostics := Emit(lir)
+			require.Equal(t, false, cgdiagnostics.HasErrors())
+
+			assert.Equal(t, tc.expected, output, i)
+		}
+	})
+
+	t.Run("dummy_emit_error", func(t *testing.T) {
+		c := &cgen{
+			headers:     &bytes.Buffer{},
+			types:       &bytes.Buffer{},
+			builtins:    &bytes.Buffer{},
+			functions:   &bytes.Buffer{},
+			cHeaderSeen: make(map[string]bool),
+			typeSeen:    make(map[string]bool),
+			funcSeen:    make(map[string]bool),
+		}
+
+		c.errors = append(c.errors, Diagnostic{Err: errors.New("error")})
+		c.emit(ir.Program{})
+		require.Equal(t, 1, len(c.errors))
+	})
+
+	t.Run("dummy_genHeader_error", func(t *testing.T) {
+		c := &cgen{
+			cHeaderSeen: make(map[string]bool),
+		}
+		c.cHeaderSeen["dummy"] = true
+		c.genHeader()
+		require.Equal(t, 1, len(c.errors))
+	})
+
+	t.Run("dummy_functions_error", func(t *testing.T) {
+		c := &cgen{}
+		c.genFuncs(nil)
+	})
+
+	t.Run("dummy_functions_genOrimain", func(t *testing.T) {
+		c := &cgen{
+			functions: &bytes.Buffer{},
+		}
+		c.genOriMain(nil)
+	})
+
+	t.Run("dummy_functions_blocks", func(t *testing.T) {
+		c := &cgen{
+			functions: &bytes.Buffer{},
+		}
+		c.blocks(nil, 1)
+	})
+
+	t.Run("dummy_instructions_error", func(t *testing.T) {
+		c := &cgen{
+			functions: &bytes.Buffer{},
+		}
+		c.instructions([]ir.Instruction{&ir.Dummy{}}, 1)
+	})
+}
