@@ -4253,6 +4253,7 @@ func resolvedSymbol(s *Symbol, config resolvedSymbolConfig) ResolvedSymbol {
 	return ResolvedSymbol{
 		Name:                    s.Name,
 		Kind:                    s.Kind,
+		BuiltinFunc:             s.BuiltinFunc,
 		Type:                    s.Type,
 		IsBlank:                 isBlankOrEmpty(s.Name),
 		IsFunc:                  config.isFunc,
