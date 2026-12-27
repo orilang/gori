@@ -210,3 +210,6 @@ type StructInit struct {
 	Result string
 	Value  string
 }
+
+// This is for tests only
+type Dummy struct{}
