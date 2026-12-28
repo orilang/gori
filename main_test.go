@@ -40,8 +40,7 @@ func TestMain(t *testing.T) {
 			t.Fatal("expected non-nil error from fatal exit")
 		}
 
-		var exitErr *exec.ExitError
-		if errors.As(err, &exitErr) {
+		if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
 			if exitErr.ExitCode() != 1 {
 				t.Fatalf("expected exit code 1, got %d", exitErr.ExitCode())
 			}

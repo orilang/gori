@@ -14,7 +14,7 @@ func Lower() *cli.Command {
 
 	return &cli.Command{
 		Name:  "lower",
-		Usage: "option to type lower file or directory",
+		Usage: "option to generate LIR from provided file or directory",
 		Flags: []cli.Flag{
 			&cli.StringFlag{
 				Name:        "file",

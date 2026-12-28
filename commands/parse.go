@@ -13,7 +13,7 @@ func Parse() *cli.Command {
 
 	return &cli.Command{
 		Name:  "parse",
-		Usage: "option to parse file or directory and dump the AST",
+		Usage: "option to parse file or directory",
 		Flags: []cli.Flag{
 			&cli.StringFlag{
 				Name:        "file",
