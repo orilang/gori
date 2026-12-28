@@ -55,8 +55,8 @@ func main() {
 		filename := "main.ori"
 		cfilename := "main.c"
 		defer func() {
-			os.Remove(filepath.Join(".build", filename))
-			os.Remove(filepath.Join(".build", cfilename))
+			_ = os.Remove(filepath.Join(".build", filename))
+			_ = os.Remove(filepath.Join(".build", cfilename))
 		}()
 
 		for i, tc := range tests {
