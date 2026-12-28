@@ -29,7 +29,11 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 				case semantic.BuiltinFuncPrintln:
 					c.ori_println()
 
-					c.type_ori_string_init(t.Args[0], ident)
+					if !c.blocksInsSeen[t.Args[0]] {
+						c.blocksInsSeen[t.Args[0]] = true
+						c.type_ori_string_init(t.Args[0], ident)
+					}
+
 					c.functions.Write(identation(IdentTab, ident))
 					fmt.Fprintf(c.functions, "ori_println(%s);", t.Args[0])
 					c.functions.Write(identation(IdentNewLine, ident))

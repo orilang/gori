@@ -118,6 +118,48 @@ int main(void) {
 
 `,
 			},
+			{
+				data: `package main
+
+func main() {
+  const s string = "Hello World"
+  println(s)
+  println(s)
+}`,
+				expected: `#include <stdio.h>
+
+typedef struct {
+	const unsigned char *data;
+	size_t len;
+} ori_string;
+
+static void ori_println(ori_string s) {
+	fwrite(s.data, 1, s.len, stdout);
+	fputc('\n', stdout);
+}
+
+static void ori_main(void) {
+	static const unsigned char t0_data[] = "Hello World";
+
+	static const unsigned char s_data[] = t0;
+
+	const ori_string s = {
+		.data = s_data,
+		.len = sizeof(s_data) - 1
+	};
+
+	ori_println(s);
+	ori_println(s);
+	return;
+}
+
+int main(void) {
+	ori_main();
+	return 0;
+}
+
+`,
+			},
 		}
 
 		for i, tc := range tests {

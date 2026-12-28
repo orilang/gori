@@ -17,16 +17,16 @@ type Diagnostic struct {
 }
 
 type cgen struct {
-	w           *bytes.Buffer
-	headers     *bytes.Buffer
-	types       *bytes.Buffer
-	builtins    *bytes.Buffer
-	functions   *bytes.Buffer
-	errors      []Diagnostic
-	cHeaders    []string
-	cHeaderSeen map[string]bool
-	typeSeen    map[string]bool
-	funcSeen    map[string]bool
+	w             *bytes.Buffer
+	headers       *bytes.Buffer
+	types         *bytes.Buffer
+	builtins      *bytes.Buffer
+	functions     *bytes.Buffer
+	errors        []Diagnostic
+	cHeaderSeen   map[string]bool
+	typeSeen      map[string]bool
+	funcSeen      map[string]bool
+	blocksInsSeen map[string]bool
 }
 
 type IdentKind int
