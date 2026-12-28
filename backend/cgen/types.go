@@ -17,7 +17,6 @@ type Diagnostic struct {
 }
 
 type cgen struct {
-	w             *bytes.Buffer
 	headers       *bytes.Buffer
 	types         *bytes.Buffer
 	builtins      *bytes.Buffer
