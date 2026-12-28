@@ -24,6 +24,7 @@ func main() {
 			commands.Check(),
 			commands.Lower(),
 			commands.Cgen(),
+			commands.Build(),
 		},
 	}
 

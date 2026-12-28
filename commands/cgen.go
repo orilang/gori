@@ -14,7 +14,7 @@ func Cgen() *cli.Command {
 
 	return &cli.Command{
 		Name:  "cgen",
-		Usage: "option for file or directory",
+		Usage: "option to genereate C code from file or directory",
 		Flags: []cli.Flag{
 			&cli.StringFlag{
 				Name:        "file",

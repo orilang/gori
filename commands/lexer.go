@@ -13,7 +13,7 @@ func Lexer() *cli.Command {
 
 	return &cli.Command{
 		Name:  "lex",
-		Usage: "option to parse file or directory",
+		Usage: "option to tokenize provided file or directory",
 		Flags: []cli.Flag{
 			&cli.StringFlag{
 				Name:        "file",
