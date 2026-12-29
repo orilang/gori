@@ -18,6 +18,11 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 				fmt.Fprintf(c.functions, "static const unsigned char %s_data[] = %s;", t.Result, t.Value)
 				c.functions.Write(identation(IdentNewLine, ident+1))
 
+				if !c.blocksInsSeen[t.Result] {
+					c.blocksInsSeen[t.Result] = true
+					c.type_ori_string_init(t.Result, ident)
+				}
+
 			default:
 				c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unsupported const type %q for %q", t.Type, t.Result)})
 			}
@@ -28,11 +33,6 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 				switch t.Symbol.BuiltinFunc {
 				case semantic.BuiltinFuncPrintln:
 					c.ori_println()
-
-					if !c.blocksInsSeen[t.Args[0]] {
-						c.blocksInsSeen[t.Args[0]] = true
-						c.type_ori_string_init(t.Args[0], ident)
-					}
 
 					c.functions.Write(identation(IdentTab, ident))
 					fmt.Fprintf(c.functions, "ori_println(%s);", t.Args[0])
