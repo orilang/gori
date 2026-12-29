@@ -39,7 +39,7 @@ entry:
     t0 = convert_int 1
     t1 = convert_int 2
     t2 = call multiply(t0, t1)
-    x = t2
+    x := t2
     return
 
 `,
@@ -63,7 +63,7 @@ entry:
     t0 = convert_int 1
     t1 = convert_int 2
     t2 = call add(t0, t1)
-    x = t2
+    x := t2
     return
 
 `,
@@ -87,7 +87,7 @@ entry:
     t0 = convert_int 1
     t1 = convert_int 2
     t2 = call add(t0, t1)
-    x = t2
+    x := t2
     return
 
 `,
@@ -151,7 +151,7 @@ entry:
     t0 = convert_int 1
     t1 = convert_int 2
     t2 = call f(t0, t1)
-    x = t2
+    x := t2
     return
 
 `,
@@ -185,7 +185,7 @@ entry:
     t0 = convert_int 1
     t1 = convert_int 2
     t2 = call f(t0, t1)
-    x = t2
+    x := t2
     return
 
 `,
@@ -208,11 +208,11 @@ entry:
 func main()
 entry:
     t0 = convert_float64 1
-    a = t0
+    a := t0
     t1 = convert_int a
     t2 = convert_int 2
     t3 = call add(t1, t2)
-    x = t3
+    x := t3
     return
 
 `,
@@ -242,7 +242,7 @@ if_then_0:
 
 if_else_0:
     t2 = convert_int 1
-    x = t2
+    x := t2
     return b
 
 func main()
@@ -250,7 +250,7 @@ entry:
     t0 = convert_int 1
     t1 = convert_int 2
     t2 = call f(t0, t1)
-    x = t2
+    x := t2
     return
 
 `,
@@ -283,7 +283,7 @@ entry:
     t0 = convert_int 1
     t1 = convert_int 2
     t2 = call f(t0, t1)
-    x = t2
+    x := t2
     return
 
 `,
@@ -326,7 +326,7 @@ if_end_1:
 
 if_else_0:
     t6 = convert_int 1
-    x = t6
+    x := t6
     return b
 
 func main()
@@ -334,7 +334,7 @@ entry:
     t0 = convert_int 1
     t1 = convert_int 2
     t2 = call f(t0, t1)
-    x = t2
+    x := t2
     return
 
 `,
@@ -377,7 +377,7 @@ entry:
     t0 = convert_int 1
     t1 = convert_int 2
     t2 = call f(t0, t1)
-    x = t2
+    x := t2
     return
 
 `,
@@ -417,7 +417,7 @@ entry:
     t0 = convert_int 1
     t1 = convert_int 2
     t2 = call f(t0, t1)
-    x = t2
+    x := t2
     return
 
 `,
@@ -457,7 +457,7 @@ entry:
     t0 = convert_int 1
     t1 = convert_int 2
     t2 = call f(t0, t1)
-    x = t2
+    x := t2
     return
 
 `,
@@ -512,7 +512,7 @@ entry:
     t0 = convert_int 1
     t1 = convert_int 2
     t2 = call f(t0, t1)
-    x = t2
+    x := t2
     return
 
 `,
@@ -567,7 +567,7 @@ entry:
     t0 = convert_int 1
     t1 = convert_int 2
     t2 = call f(t0, t1)
-    x = t2
+    x := t2
     return
 
 `,
@@ -590,8 +590,8 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    a = true
-    b = true
+    a := true
+    b := true
     branch a, if_then_0, if_else_0
 
 if_then_0:
@@ -628,10 +628,10 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    a = true
-    b = true
+    a := true
+    b := true
     t0 = convert_int 0
-    d = t0
+    d := t0
     branch a, if_then_0, if_else_0
 
 if_then_0:
@@ -671,8 +671,8 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    a = true
-    b = true
+    a := true
+    b := true
     branch a, if_then_0, if_else_0
 
 if_then_0:
@@ -809,7 +809,7 @@ func main() {
 				expected: `func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
 
 switch_0_check_1:
     t2 = convert_int 1
@@ -890,9 +890,9 @@ entry:
 func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     t1 = convert_int 0
-    b = t1
+    b := t1
 
 switch_0_check_1:
     t3 = convert_int 1
@@ -954,9 +954,9 @@ entry:
 func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     t1 = call f(a)
-    z = t1
+    z := t1
 
 switch_0_check_1:
     t2 = eq_bool z, 1
@@ -993,7 +993,7 @@ func main() {
 				expected: `func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
 
 switch_0_check_1:
     t1 = eq_bool a, 1
@@ -1045,9 +1045,9 @@ entry:
 func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     t1 = call f(a)
-    z = t1
+    z := t1
 
 switch_0_check_1:
     t2 = eq_bool z, 1
@@ -1121,9 +1121,9 @@ entry:
 func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     t1 = call f(a)
-    z = t1
+    z := t1
 
 switch_0_check_1:
     t2 = eq_bool z, 2
@@ -1190,9 +1190,9 @@ entry:
 func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     t1 = call f(a)
-    z = t1
+    z := t1
 
 switch_0_check_1:
     t2 = eq_bool z, 1
@@ -1287,7 +1287,7 @@ entry:
 func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
 
 switch_0_check_1:
     t1 = eq_bool a, 1
@@ -1370,7 +1370,7 @@ entry:
 func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
 
 switch_0_check_1:
     t1 = eq_bool a, 1
@@ -1452,7 +1452,7 @@ entry:
 func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
 
 switch_0_check_1:
     t1 = eq_bool a, 1
@@ -1535,9 +1535,9 @@ entry:
 func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     t1 = call f(a)
-    z = t1
+    z := t1
 
 switch_0_check_1:
     t2 = eq_bool z, 1
@@ -1617,7 +1617,7 @@ func main() {
 				expected: `func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
 
 switch_0_check_2:
     t1 = eq_bool a, 1
@@ -1660,8 +1660,8 @@ func main() {
 				expected: `func main()
 entry:
     t0 = convert_int 0
-    x = t0
-    a = true
+    x := t0
+    a := true
 
 switch_0_check_1:
     t1 = eq_bool x, 1
@@ -1697,9 +1697,9 @@ func main() {
 				expected: `func main()
 entry:
     t0 = convert_int 0
-    x = t0
+    x := t0
     t1 = convert_int 1
-    a = t1
+    a := t1
 
 switch_0_check_2:
     t2 = eq_bool x, 1
@@ -1735,7 +1735,7 @@ func main() {
 				expected: `func main()
 entry:
     t0 = convert_int 0
-    x = t0
+    x := t0
 
 switch_0_check_1:
     t1 = eq_bool x, 1
@@ -1775,9 +1775,9 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    a = true
+    a := true
     t0 = convert_int 0
-    x = t0
+    x := t0
     branch a, if_then_0, if_else_0
 
 if_then_0:
@@ -1815,9 +1815,9 @@ func main() {
 }`,
 				expected: `func main()
 entry:
-    a = true
+    a := true
     t0 = convert_int 0
-    x = t0
+    x := t0
     branch a, if_then_0, if_else_0
 
 if_then_0:
@@ -1858,9 +1858,9 @@ func main() {
 				expected: `func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     t1 = convert_int 0
-    x = t1
+    x := t1
 
 switch_0_check_1:
     t2 = eq_bool x, 1
@@ -1894,9 +1894,9 @@ func main() {
 				expected: `func main()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     t1 = convert_int 0
-    x = t1
+    x := t1
 
 switch_0_check_1:
     t2 = eq_bool x, 1
@@ -2035,7 +2035,7 @@ switch_0_check_3:
 
 switch_0_case_1:
     t4 = convert_int 1
-    a = t4
+    a := t4
     jump switch_0_end
 
 switch_0_case_2:
@@ -2093,7 +2093,7 @@ switch_0_default:
 
 switch_0_case_2:
     t4 = convert_int 1
-    a = t4
+    a := t4
     jump switch_0_end
 
 switch_0_case_3:
@@ -2165,11 +2165,11 @@ entry:
 func f()
 entry:
     t0 = const_string "no"
-    t1 = t0
+    t1 := t0
     t2 = convert_int 1
-    t3 = t2
-    a = t1
-    b = t3
+    t3 := t2
+    a := t1
+    b := t3
     t4 = call test1()
     t5 = t4
     t6 = call test2()
@@ -2205,11 +2205,11 @@ entry:
 func f()
 entry:
     t0 = call test1()
-    t1 = t0
+    t1 := t0
     t2 = call test2()
-    t3 = t2
-    a = t1
-    b = t3
+    t3 := t2
+    a := t1
+    b := t3
     return
 
 `,
@@ -2335,11 +2335,11 @@ func f() {
 				expected: `func f()
 entry:
     t0 = convert_int 0
-    t1 = t0
+    t1 := t0
     t2 = convert_int 1
-    t3 = t2
-    a = t1
-    b = t3
+    t3 := t2
+    a := t1
+    b := t3
     return
 
 `,
@@ -2385,7 +2385,7 @@ entry:
 func f()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     t1 = call test()
     a = extract t1, 0
     return
@@ -2401,14 +2401,14 @@ func f() {
 				expected: `func f()
 entry:
     t0 = convert_int 0
-    t1 = t0
+    t1 := t0
     t2 = convert_int 1
-    t3 = t2
+    t3 := t2
     t4 = convert_int 2
-    t5 = t4
-    a = t1
-    b = t3
-    c = t5
+    t5 := t4
+    a := t1
+    b := t3
+    c := t5
     t6 = convert_int 0
     t7 = t6
     t8 = convert_int 1
@@ -2446,11 +2446,11 @@ entry:
 func f()
 entry:
     t0 = const_string "no"
-    t1 = t0
+    t1 := t0
     t2 = convert_int 1
-    t3 = t2
-    a = t1
-    b = t3
+    t3 := t2
+    a := t1
+    b := t3
     t4 = call test1()
     t5 = t4
     t6 = call test2()
@@ -2525,11 +2525,11 @@ func main() {
 				expected: `func main()
 entry:
     t0 = convert_int 1
-    t1 = t0
+    t1 := t0
     t2 = convert_int 2
-    t3 = t2
-    a = t1
-    b = t3
+    t3 := t2
+    a := t1
+    b := t3
     t4 = b
     t5 = a
     a = t4
@@ -3543,7 +3543,7 @@ func x() int {
 				expected: `func x() -> int
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     jump for_cond_0
 
 for_cond_0:
@@ -3592,7 +3592,7 @@ func x() (b int) {
 				expected: `func x() -> (b:int)
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     jump for_cond_0
 
 for_cond_0:
@@ -3688,7 +3688,7 @@ func x() (b int) {
 				expected: `func x() -> (b:int)
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     jump for_cond_0
 
 for_cond_0:
@@ -3805,7 +3805,7 @@ func x() {
 				expected: `func x()
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     jump for_cond_0
 
 for_cond_0:
@@ -3839,9 +3839,9 @@ func x() {
 				expected: `func x()
 entry:
     t0 = convert_int 0
-    b = t0
+    b := t0
     t1 = convert_int 0
-    a = t1
+    a := t1
     jump for_cond_0
 
 for_cond_0:
@@ -3879,9 +3879,9 @@ func x(y bool) {
 				expected: `func x(y:bool)
 entry:
     t0 = convert_int 0
-    b = t0
+    b := t0
     t1 = convert_int 0
-    a = t1
+    a := t1
     jump for_cond_0
 
 for_cond_0:
@@ -3933,7 +3933,7 @@ func x() (b int) {
 				expected: `func x() -> (b:int)
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     jump for_cond_0
 
 for_cond_0:
@@ -4046,7 +4046,7 @@ func x(z int){
 				expected: `func x(z:int)
 entry:
     t0 = convert_int 10
-    a = t0
+    a := t0
     t1 = convert_int 5
     t2 = t1
     t3 = var_int 0
@@ -4083,7 +4083,7 @@ func x(z int){
 				expected: `func x(z:int)
 entry:
     t0 = convert_int 10
-    a = t0
+    a := t0
     t1 = convert_int 5
     t2 = t1
     t3 = var_int 0
@@ -4120,7 +4120,7 @@ func x(z int){
 				expected: `func x(z:int)
 entry:
     t0 = convert_int 10
-    a = t0
+    a := t0
     t1 = convert_int 5
     t2 = t1
     t3 = var_int 0
@@ -4157,9 +4157,9 @@ func x(){
 				expected: `func x()
 entry:
     t0 = convert_int 10
-    a = t0
+    a := t0
     t1 = convert_int 10
-    z = t1
+    z := t1
     t2 = z
     t3 = var_int 0
     jump range_cond_0
@@ -4233,7 +4233,7 @@ func x(arr [5]int){
 				expected: `func x(arr:[5]int)
 entry:
     t0 = convert_int 10
-    a = t0
+    a := t0
     t1 = arr
     t2 = var_int 0
     t3 = len t1
@@ -4273,7 +4273,7 @@ func x(arr []int){
 				expected: `func x(arr:[]int)
 entry:
     t0 = convert_int 1
-    a = t0
+    a := t0
     t1 = arr
     t2 = var_int 0
     t3 = len t1
@@ -4333,7 +4333,7 @@ entry:
 func x(arr:[]string)
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     t1 = arr
     t2 = var_int 0
     t3 = len t1
@@ -4396,7 +4396,7 @@ entry:
 func x(arr:[]Name)
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     t1 = arr
     t2 = var_int 0
     t3 = len t1
@@ -4457,7 +4457,7 @@ entry:
 func x(arr:[2]string)
 entry:
     t0 = convert_int 0
-    a = t0
+    a := t0
     t1 = arr
     t2 = var_int 0
     t3 = len t1
@@ -5278,7 +5278,7 @@ entry:
 func (u:User) name() -> int
 entry:
     t0 = field_get u, value
-    x = t0
+    x := t0
     return x
 
 `,
@@ -6546,7 +6546,7 @@ entry:
     t3 = const_string "Paris"
     field_set t2, city = t3
     field_set t0, address = t2
-    u = t0
+    u := t0
     t4 = field_get u, address
     t5 = field_get t4, city
     return t5

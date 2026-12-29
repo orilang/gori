@@ -231,12 +231,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 		return
 
 	case *semantic.AssigmentStmt:
-		var operator string
-		if stmt.Operator == token.Assign || stmt.Operator == token.Define {
-			operator = "="
-		} else {
-			operator = token.AssignOpString(stmt.Operator)
-		}
+		operator := token.AssignOpString(stmt.Operator)
 
 		// One RHS can be a multi-value function call.
 		if len(stmt.Right) == 1 {
