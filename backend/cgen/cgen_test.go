@@ -141,6 +141,11 @@ static void ori_println(ori_string s) {
 static void ori_main(void) {
 	static const unsigned char t0_data[] = "Hello World";
 
+	const ori_string t0 = {
+		.data = t0_data,
+		.len = sizeof(t0_data) - 1
+	};
+
 	static const unsigned char s_data[] = t0;
 
 	const ori_string s = {
