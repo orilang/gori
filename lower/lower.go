@@ -280,6 +280,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 				default:
 					l.instructions = append(l.instructions, &ir.Assigment{
 						Result:   ss.Name,
+						Type:     ss.Type.String(),
 						Operator: operator,
 						Value:    singleValue(right.values),
 					})
@@ -296,6 +297,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 		// 2. Snapshot each resulting value immediately.
 		// 3. Only after all RHS values are captured, modify the LHS.
 		snapshots := make([]string, len(stmt.Right))
+		snapshotsType := make([]string, len(stmt.Right))
 
 		for k, right := range stmt.Right {
 			result := l.lower(right, inputConfig{})
@@ -305,11 +307,13 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 
 			l.instructions = append(l.instructions, &ir.Assigment{
 				Result:   t,
+				Type:     stmt.Symbol[k].Type.String(),
 				Operator: operator,
 				Value:    singleValue(result.values),
 			})
 
 			snapshots[k] = t
+			snapshotsType[k] = stmt.Symbol[k].Type.String()
 		}
 
 		for k, ss := range stmt.Symbol {
@@ -327,6 +331,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 			} else {
 				l.instructions = append(l.instructions, &ir.Assigment{
 					Result:   ss.Name,
+					Type:     snapshotsType[k],
 					Operator: operator,
 					Value:    snapshots[k],
 				})
@@ -888,6 +893,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 		l.tIndex++
 		l.instructions = append(l.instructions, &ir.Assigment{
 			Result:   condx,
+			Type:     cond.exprType.String(),
 			Operator: "=",
 			Value:    singleValue(cond.values),
 		})
@@ -1012,6 +1018,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 				if !key.isBlank {
 					l.instructions = append(l.instructions, &ir.Assigment{
 						Result:   singleValue(key.values),
+						Type:     key.symbol.Type.String(),
 						Operator: "=",
 						Value:    loopIndex,
 					})
