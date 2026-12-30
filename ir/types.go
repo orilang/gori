@@ -48,9 +48,10 @@ type Return struct {
 }
 
 type Const struct {
-	Result string
-	Type   string
-	Value  string
+	Result      string
+	Type        string
+	Value       string
+	IsNamedDecl bool
 }
 
 type Var struct {
