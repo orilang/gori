@@ -15,13 +15,14 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			switch t.Type {
 			case "string":
 				c.functions.Write(identation(IdentTab, ident))
-				fmt.Fprintf(c.functions, "static const unsigned char %s_data[] = %s;", t.Result, t.Value)
-				c.functions.Write(identation(IdentNewLine, ident+1))
-
-				if !c.blocksInsSeen[t.Result] {
-					c.blocksInsSeen[t.Result] = true
+				if t.IsNamedDecl {
+					fmt.Fprintf(c.functions, "const ori_string %s = %s;", t.Result, t.Value)
+				} else {
+					fmt.Fprintf(c.functions, "static const unsigned char %s_data[] = %s;", t.Result, t.Value)
+					c.functions.Write(identation(IdentNewLine, ident+1))
 					c.type_ori_string_init(t.Result, ident)
 				}
+				c.functions.Write(identation(IdentNewLine, ident))
 
 			default:
 				c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unsupported const type %q for %q", t.Type, t.Result)})

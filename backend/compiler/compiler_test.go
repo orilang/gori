@@ -41,7 +41,6 @@ func main() {
 func main() {}`,
 			},
 			{
-				err: true,
 				data: `package main
 
 func main() {

@@ -46,6 +46,7 @@ static void ori_main(void) {
 		.len = sizeof(t0_data) - 1
 	};
 
+
 	ori_println(t0);
 	return;
 }
@@ -84,6 +85,7 @@ static void ori_main(void) {
 		.len = sizeof(t0_data) - 1
 	};
 
+
 	ori_println(t0);
 	static const unsigned char t1_data[] = "Hello Earth";
 
@@ -91,6 +93,7 @@ static void ori_main(void) {
 		.data = t1_data,
 		.len = sizeof(t1_data) - 1
 	};
+
 
 	ori_println(t1);
 	return;
@@ -146,13 +149,8 @@ static void ori_main(void) {
 		.len = sizeof(t0_data) - 1
 	};
 
-	static const unsigned char s_data[] = t0;
 
-	const ori_string s = {
-		.data = s_data,
-		.len = sizeof(s_data) - 1
-	};
-
+	const ori_string s = t0;
 	ori_println(s);
 	ori_println(s);
 	return;
@@ -196,6 +194,7 @@ static void ori_main(void) {
 		.len = sizeof(t0_data) - 1
 	};
 
+
 	ori_string a = t0;
 
 	ori_string b = a;
@@ -206,6 +205,7 @@ static void ori_main(void) {
 		.data = t1_data,
 		.len = sizeof(t1_data) - 1
 	};
+
 
 	a = t1;
 
@@ -332,6 +332,7 @@ static void ori_main(void) {
 		.len = sizeof(t0_data) - 1
 	};
 
+
 	ori_string a = t0;
 
 	ori_string b = a;
@@ -342,6 +343,7 @@ static void ori_main(void) {
 		.data = t1_data,
 		.len = sizeof(t1_data) - 1
 	};
+
 
 	a = t1;
 
@@ -388,6 +390,7 @@ static void ori_main(void) {
 		.len = sizeof(t0_data) - 1
 	};
 
+
 	ori_string a = t0;
 
 	ori_string b = a;
@@ -398,6 +401,7 @@ static void ori_main(void) {
 		.data = t1_data,
 		.len = sizeof(t1_data) - 1
 	};
+
 
 	a = t1;
 
