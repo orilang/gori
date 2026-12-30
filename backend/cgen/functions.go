@@ -65,6 +65,4 @@ func (c *cgen) blocks(blocks []*ir.Block, ident int) {
 	for _, b := range blocks {
 		c.instructions(b.Instructions, ident)
 	}
-
-	c.blocksInsSeen = nil
 }

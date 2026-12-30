@@ -12,14 +12,13 @@ import (
 // Emit emits C output and returns diagnostics if any
 func Emit(p ir.Program) (string, Diagnostics) {
 	c := cgen{
-		headers:       &bytes.Buffer{},
-		types:         &bytes.Buffer{},
-		builtins:      &bytes.Buffer{},
-		functions:     &bytes.Buffer{},
-		cHeaderSeen:   make(map[string]bool),
-		typeSeen:      make(map[string]bool),
-		funcSeen:      make(map[string]bool),
-		blocksInsSeen: make(map[string]bool),
+		headers:     &bytes.Buffer{},
+		types:       &bytes.Buffer{},
+		builtins:    &bytes.Buffer{},
+		functions:   &bytes.Buffer{},
+		cHeaderSeen: make(map[string]bool),
+		typeSeen:    make(map[string]bool),
+		funcSeen:    make(map[string]bool),
 	}
 
 	return c.emit(p)
