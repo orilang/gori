@@ -97,4 +97,56 @@ func main() {
 		c.build("main.ori", "")
 		require.Equal(t, 2, len(c.errors))
 	})
+
+	t.Run("x2", func(t *testing.T) {
+		tests := []struct {
+			data string
+			err  bool
+		}{
+			{
+				data: `package main
+
+func main() {
+  a := "Hello World"
+  b := a
+  a = "Hello Earth"
+
+  println(a)
+  println(b)
+}`,
+			},
+		}
+
+		filename := "main.ori"
+		cfilename := "main.c"
+		defer func() {
+			_ = os.Remove(filepath.Join(".build", filename))
+			_ = os.Remove(filepath.Join(".build", cfilename))
+		}()
+
+		for i, tc := range tests {
+			lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+			require.NoError(t, err)
+			parser := parser.New(lex.FetchTokensFromString(tc.data))
+			pr := parser.ParseFile()
+			require.Equal(t, 0, len(parser.Errors))
+			check := semantic.NewChecker()
+
+			spr, diagnostics := check.Check(pr)
+			require.Equal(t, false, diagnostics.HasErrors())
+
+			l := lower.NewLower(false)
+			lir, ldiagnostics := l.Lower(spr)
+			require.Equal(t, false, ldiagnostics.HasErrors())
+
+			output, cgdiagnostics := cgen.Emit(lir)
+			require.Equal(t, false, cgdiagnostics.HasErrors())
+
+			crdiagnostics := Build(filename, output)
+			// if crdiagnostics.HasErrors() {
+			// 	fmt.Println("ERROR", crdiagnostics[0].Err.Error())
+			// }
+			require.Equal(t, tc.err, crdiagnostics.HasErrors(), i)
+		}
+	})
 }
