@@ -54,7 +54,7 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			}
 			// We only handle plain return for now
 
-		case *ir.Assigment:
+		case *ir.Assignment:
 			switch t.Type {
 			case "string":
 				c.functions.Write(identation(IdentTab, ident))

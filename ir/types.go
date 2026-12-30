@@ -107,7 +107,7 @@ type Jump struct {
 	NoSuffix bool
 }
 
-type Assigment struct {
+type Assignment struct {
 	Result   string
 	Type     string
 	Operator string

@@ -12,7 +12,7 @@ func (*MethodGet) instrNode()       {}
 func (*Branch) instrNode()          {}
 func (*Label) instrNode()           {}
 func (*Jump) instrNode()            {}
-func (*Assigment) instrNode()       {}
+func (*Assignment) instrNode()      {}
 func (*Extract) instrNode()         {}
 func (*Unary) instrNode()           {}
 func (*IncDec) instrNode()          {}

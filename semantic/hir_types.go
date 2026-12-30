@@ -140,7 +140,7 @@ type ReturnStmt struct {
 	Values []Expr
 }
 
-type AssigmentStmt struct {
+type AssignmentStmt struct {
 	Symbol   []ResolvedSymbol
 	Operator token.Kind
 	Left     []Expr

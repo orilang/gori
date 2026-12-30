@@ -368,7 +368,7 @@ func main() {
 		require.NotNil(t, fn1.Body)
 		require.Equal(t, 3, len(fn1.Body.Stmts))
 
-		da, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		da, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(da.Symbol))
 		require.Equal(t, "a", da.Symbol[0].Name)
@@ -402,7 +402,7 @@ func main() {
 		require.Equal(t, TInt, arg2.Type)
 		require.Equal(t, "2", arg2.Value)
 
-		da1, ok := fn1.Body.Stmts[1].(*AssigmentStmt)
+		da1, ok := fn1.Body.Stmts[1].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(da1.Symbol))
 		require.Equal(t, "b", da1.Symbol[0].Name)
@@ -420,7 +420,7 @@ func main() {
 		require.Equal(t, "a", dav1.Value)
 		require.Equal(t, false, dav1.Symbol.IsFunc)
 
-		da2, ok := fn1.Body.Stmts[2].(*AssigmentStmt)
+		da2, ok := fn1.Body.Stmts[2].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(da2.Symbol))
 		require.Equal(t, "b", da2.Symbol[0].Name)
@@ -481,7 +481,7 @@ func main() {
 		require.NotNil(t, fn1.Body)
 		require.Equal(t, 3, len(fn1.Body.Stmts))
 
-		da1, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		da1, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(da1.Right))
 		require.Equal(t, "a", da1.Symbol[0].Name)
@@ -496,7 +496,7 @@ func main() {
 		require.Equal(t, TInt, arg1.Type)
 		require.Equal(t, "0", arg1.Value)
 
-		da2, ok := fn1.Body.Stmts[1].(*AssigmentStmt)
+		da2, ok := fn1.Body.Stmts[1].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(da2.Symbol))
 		require.Equal(t, "b", da2.Symbol[0].Name)
@@ -596,7 +596,7 @@ func main() {
 		require.NotNil(t, fn1.Body)
 		require.Equal(t, 4, len(fn1.Body.Stmts))
 
-		da1, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		da1, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(da1.Symbol))
 		require.Equal(t, "a", da1.Symbol[0].Name)
@@ -611,7 +611,7 @@ func main() {
 		require.Equal(t, TInt, arg1.Type)
 		require.Equal(t, "0", arg1.Value)
 
-		da2, ok := fn1.Body.Stmts[1].(*AssigmentStmt)
+		da2, ok := fn1.Body.Stmts[1].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(da2.Symbol))
 		require.Equal(t, "b", da2.Symbol[0].Name)
@@ -626,7 +626,7 @@ func main() {
 		require.Equal(t, TInt, arg2.Type)
 		require.Equal(t, "1", arg2.Value)
 
-		da3, ok := fn1.Body.Stmts[2].(*AssigmentStmt)
+		da3, ok := fn1.Body.Stmts[2].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(da3.Symbol))
 		require.Equal(t, "c", da3.Symbol[0].Name)
@@ -720,7 +720,7 @@ func main() {
 		require.NotNil(t, fn1.Body)
 		require.Equal(t, 2, len(fn1.Body.Stmts))
 
-		da1, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		da1, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(da1.Symbol))
 		require.Equal(t, "a", da1.Symbol[0].Name)
@@ -834,7 +834,7 @@ func f() {
 		require.NotNil(t, fn1.Body)
 		require.Equal(t, 1, len(fn1.Body.Stmts))
 
-		da, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		da, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 2, len(da.Symbol))
 		require.Equal(t, "_", da.Symbol[0].Name)
@@ -915,7 +915,7 @@ func f() {
 		require.NotNil(t, fn1.Body)
 		require.Equal(t, 1, len(fn1.Body.Stmts))
 
-		da, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		da, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 2, len(da.Symbol))
 		require.Equal(t, "a", da.Symbol[0].Name)
@@ -998,7 +998,7 @@ func f() {
 		require.NotNil(t, fn1.Body)
 		require.Equal(t, 1, len(fn1.Body.Stmts))
 
-		da, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		da, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 2, len(da.Symbol))
 		require.Equal(t, "a", da.Symbol[0].Name)
@@ -1081,7 +1081,7 @@ func f() {
 		require.NotNil(t, fn1.Body)
 		require.Equal(t, 1, len(fn1.Body.Stmts))
 
-		da, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		da, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 2, len(da.Symbol))
 		require.Equal(t, "a", da.Symbol[0].Name)
@@ -1180,7 +1180,7 @@ func f() {
 		require.NotNil(t, fn3.Body)
 		require.Equal(t, 1, len(fn3.Body.Stmts))
 
-		da, ok := fn3.Body.Stmts[0].(*AssigmentStmt)
+		da, ok := fn3.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 2, len(da.Symbol))
 		require.Equal(t, "a", da.Symbol[0].Name)
@@ -1297,7 +1297,7 @@ func f() {
 		require.NotNil(t, fn3.Body)
 		require.Equal(t, 2, len(fn3.Body.Stmts))
 
-		da1, ok := fn3.Body.Stmts[0].(*AssigmentStmt)
+		da1, ok := fn3.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 2, len(da1.Symbol))
 		require.Equal(t, "a", da1.Symbol[0].Name)
@@ -1323,7 +1323,7 @@ func f() {
 		require.Equal(t, TInt, darv2.Type)
 		require.Equal(t, "1", darv2.Value)
 
-		da2, ok := fn3.Body.Stmts[1].(*AssigmentStmt)
+		da2, ok := fn3.Body.Stmts[1].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 2, len(da2.Symbol))
 		require.Equal(t, "a", da2.Symbol[0].Name)
@@ -1440,7 +1440,7 @@ func f() {
 		require.NotNil(t, fn3.Body)
 		require.Equal(t, 2, len(fn3.Body.Stmts))
 
-		da1, ok := fn3.Body.Stmts[0].(*AssigmentStmt)
+		da1, ok := fn3.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 2, len(da1.Symbol))
 		require.Equal(t, "a", da1.Symbol[0].Name)
@@ -1464,7 +1464,7 @@ func f() {
 		require.Equal(t, TInt, darv2.Type)
 		require.Equal(t, "1", darv2.Value)
 
-		da2, ok := fn3.Body.Stmts[1].(*AssigmentStmt)
+		da2, ok := fn3.Body.Stmts[1].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 2, len(da2.Symbol))
 		require.Equal(t, "a", da2.Symbol[0].Name)
@@ -1560,7 +1560,7 @@ func f() {
 		require.NotNil(t, fn3.Body)
 		require.Equal(t, 2, len(fn3.Body.Stmts))
 
-		da1, ok := fn3.Body.Stmts[0].(*AssigmentStmt)
+		da1, ok := fn3.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(da1.Symbol))
 		require.Equal(t, "a", da1.Symbol[0].Name)
@@ -1576,7 +1576,7 @@ func f() {
 		require.Equal(t, TInt, darv2.Type)
 		require.Equal(t, "1", darv2.Value)
 
-		da2, ok := fn3.Body.Stmts[1].(*AssigmentStmt)
+		da2, ok := fn3.Body.Stmts[1].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(da2.Symbol))
 		require.Equal(t, "a", da2.Symbol[0].Name)
@@ -1780,7 +1780,7 @@ func f(run bool) (result int) {
 		require.NotNil(t, fn1.Body)
 		require.Equal(t, 3, len(fn1.Body.Stmts))
 
-		as1, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		as1, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(as1.Right))
 
@@ -1803,7 +1803,7 @@ func f(run bool) (result int) {
 		require.NotNil(t, fr1.Condition)
 		require.NotNil(t, fr1.Post)
 
-		init, ok := fr1.Init.(*AssigmentStmt)
+		init, ok := fr1.Init.(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(init.Symbol))
 		require.Equal(t, "i", init.Symbol[0].Name)
@@ -1825,7 +1825,7 @@ func f(run bool) (result int) {
 		require.Equal(t, TBool, cond.Type)
 		require.Equal(t, "run", cond.Value)
 
-		post, ok := fr1.Post.(*AssigmentStmt)
+		post, ok := fr1.Post.(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(post.Symbol))
 		require.Equal(t, "i", post.Symbol[0].Name)
@@ -1893,7 +1893,7 @@ func f() (result int) {
 		require.Equal(t, TInt, fn1.Results[0].Type)
 
 		require.NotNil(t, fn1.Body)
-		as1, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		as1, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(as1.Right))
 
@@ -1931,7 +1931,7 @@ func f() (result int) {
 		require.Equal(t, "5", arv1.Value)
 
 		require.Equal(t, 1, len(fr1.Body.Stmts))
-		br1, ok := fr1.Body.Stmts[0].(*AssigmentStmt)
+		br1, ok := fr1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(br1.Right))
 
@@ -1980,7 +1980,7 @@ func f() (result int) {
 		require.Equal(t, TInt, fn1.Results[0].Type)
 
 		require.NotNil(t, fn1.Body)
-		as1, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		as1, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(as1.Right))
 
@@ -2020,7 +2020,7 @@ func f() (result int) {
 		require.Equal(t, "5", arv1.Value)
 
 		require.Equal(t, 1, len(fr1.Body.Stmts))
-		br1, ok := fr1.Body.Stmts[0].(*AssigmentStmt)
+		br1, ok := fr1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(br1.Right))
 
@@ -2130,7 +2130,7 @@ func f(run bool) (result int) {
 		require.NotNil(t, fn1.Body)
 		require.Equal(t, 3, len(fn1.Body.Stmts))
 
-		as1, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		as1, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(as1.Right))
 
@@ -2153,7 +2153,7 @@ func f(run bool) (result int) {
 		require.NotNil(t, fr1.Condition)
 		require.NotNil(t, fr1.Post)
 
-		init, ok := fr1.Init.(*AssigmentStmt)
+		init, ok := fr1.Init.(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(init.Symbol))
 		require.Equal(t, "i", init.Symbol[0].Name)
@@ -2301,7 +2301,7 @@ func f() {
 		require.Equal(t, vd1.Symbol.Type, sle.Type)
 		require.Equal(t, 2, len(sle.Elements))
 
-		as1, ok := fn1.Body.Stmts[1].(*AssigmentStmt)
+		as1, ok := fn1.Body.Stmts[1].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(as1.Symbol))
 		require.Equal(t, 1, len(as1.Right))
@@ -2373,7 +2373,7 @@ func f() {
 		require.Equal(t, vd1.Symbol.Type, sle.Type)
 		require.Equal(t, 2, len(sle.Elements))
 
-		as1, ok := fn1.Body.Stmts[1].(*AssigmentStmt)
+		as1, ok := fn1.Body.Stmts[1].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(as1.Symbol))
 		require.Equal(t, 1, len(as1.Right))
@@ -2430,7 +2430,7 @@ func f() {
 		require.NotNil(t, fn1.Body)
 		require.Equal(t, 3, len(fn1.Body.Stmts))
 
-		as1, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		as1, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 
 		require.Equal(t, 1, len(as1.Symbol))
@@ -2457,7 +2457,7 @@ func f() {
 		require.Equal(t, TInt, lit.Type)
 		require.Equal(t, "1", lit.Value)
 
-		as2, ok := fn1.Body.Stmts[1].(*AssigmentStmt)
+		as2, ok := fn1.Body.Stmts[1].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 
 		require.Equal(t, 1, len(as2.Symbol))
@@ -2487,7 +2487,7 @@ func f() {
 		require.Equal(t, TString, r2.Type)
 		require.Equal(t, `"b"`, r2.Value)
 
-		as3, ok := fn1.Body.Stmts[1].(*AssigmentStmt)
+		as3, ok := fn1.Body.Stmts[1].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		// TODO: from the checker return &MultiValueType
 		// We need to fill MultiValueExpr.Value
@@ -2528,7 +2528,7 @@ func f() {
 		require.NotNil(t, fn1.Body)
 		require.Equal(t, 3, len(fn1.Body.Stmts))
 
-		as1, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		as1, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 
 		require.Equal(t, 1, len(as1.Symbol))
@@ -2555,7 +2555,7 @@ func f() {
 		require.Equal(t, TInt, lit.Type)
 		require.Equal(t, "1", lit.Value)
 
-		as2, ok := fn1.Body.Stmts[1].(*AssigmentStmt)
+		as2, ok := fn1.Body.Stmts[1].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 
 		require.Equal(t, 1, len(as2.Symbol))
@@ -2585,7 +2585,7 @@ func f() {
 		require.Equal(t, TString, r2.Type)
 		require.Equal(t, `"b"`, r2.Value)
 
-		as3, ok := fn1.Body.Stmts[1].(*AssigmentStmt)
+		as3, ok := fn1.Body.Stmts[1].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		// TODO: from the checker return &MultiValueType
 		// We need to fill MultiValueExpr.Value
@@ -3294,7 +3294,7 @@ func f(u User) int {
 		require.NotNil(t, fn1.Body)
 		require.Equal(t, 2, len(fn1.Body.Stmts))
 
-		as1, ok := fn1.Body.Stmts[0].(*AssigmentStmt)
+		as1, ok := fn1.Body.Stmts[0].(*AssignmentStmt)
 		require.Equal(t, true, ok)
 		require.Equal(t, 1, len(as1.Left))
 

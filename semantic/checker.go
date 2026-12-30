@@ -1521,7 +1521,7 @@ func (c *Checker) checkStmt(stmt ast.Stmt, returnInputVarsInitialized []string) 
 		}
 
 	case *ast.AssignStmt:
-		rvi, cStmt := c.checkAssigmentStmt(t, returnInputVarsInitialized)
+		rvi, cStmt := c.checkAssignmentStmt(t, returnInputVarsInitialized)
 		returnInputVarsInitialized = slices.Clone(rvi)
 		st.blockStmt = append(st.blockStmt, cStmt)
 
@@ -1682,7 +1682,7 @@ func (c *Checker) checkSimpleAssignStmt(decl *ast.AssignStmt, returnInputVarsIni
 	a, b = int(0), int(1) // OK
 	*/
 
-	stmt := &AssigmentStmt{Operator: decl.Operator.Kind}
+	stmt := &AssignmentStmt{Operator: decl.Operator.Kind}
 	for index, right := range decl.Right {
 		valueType, valueExpr := c.checkExprInCurrentMode(right, exprConfig{})
 		if IsInvalid(valueType) {
@@ -1958,7 +1958,7 @@ func isNumericExpr(expr ast.Expr) bool {
 // An error is emitted if any
 func (c *Checker) checkDefineAssignStmt(decl *ast.AssignStmt) Stmt {
 	if len(decl.Right) == 1 {
-		stmt := &AssigmentStmt{Operator: decl.Operator.Kind}
+		stmt := &AssignmentStmt{Operator: decl.Operator.Kind}
 		right := decl.Right[0]
 
 		valueType, valueExpr := c.checkExprInCurrentMode(right, exprConfig{})
@@ -2066,7 +2066,7 @@ func (c *Checker) checkDefineAssignStmt(decl *ast.AssignStmt) Stmt {
 		return nil
 	}
 
-	stmt := &AssigmentStmt{Operator: decl.Operator.Kind}
+	stmt := &AssignmentStmt{Operator: decl.Operator.Kind}
 	for k, right := range decl.Right {
 		valueType, expr := c.checkExprInCurrentMode(right, exprConfig{})
 		fn, isCallExpr := expr.(*CallExpr)
@@ -2841,7 +2841,7 @@ func (c *Checker) checkForStmt(stmt *ast.ForStmt, returnInputVarsInitialized []s
 }
 
 // checkForStmt validates for assigment statement
-func (c *Checker) checkAssigmentStmt(stmt *ast.AssignStmt, returnInputVarsInitialized []string) ([]string, Stmt) {
+func (c *Checker) checkAssignmentStmt(stmt *ast.AssignStmt, returnInputVarsInitialized []string) ([]string, Stmt) {
 	var s Stmt
 	switch stmt.Operator.Kind {
 	case token.Assign, token.PlusEq, token.MinusEq:

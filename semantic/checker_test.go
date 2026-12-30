@@ -960,7 +960,7 @@ func y() {
 			nil,
 		)
 
-		check.checkAssigmentStmt(&ast.AssignStmt{
+		check.checkAssignmentStmt(&ast.AssignStmt{
 			Operator: token.Token{Kind: token.Slash},
 		}, nil)
 

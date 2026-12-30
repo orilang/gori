@@ -111,7 +111,7 @@ func (d *dumper) node(indent int, n any) {
 			d.line(indent, fmt.Sprintf("jump %s_%d", t.Name, t.Index))
 		}
 
-	case *ir.Assigment:
+	case *ir.Assignment:
 		d.line(indent, fmt.Sprintf("%s %s %s", t.Result, t.Operator, t.Value))
 
 	case *ir.Extract:
