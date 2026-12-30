@@ -109,6 +109,7 @@ type Jump struct {
 
 type Assigment struct {
 	Result   string
+	Type     string
 	Operator string
 	Value    string
 }
