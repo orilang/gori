@@ -230,7 +230,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 		data.values = rt
 		return
 
-	case *semantic.AssigmentStmt:
+	case *semantic.AssignmentStmt:
 		operator := token.AssignOpString(stmt.Operator)
 
 		// One RHS can be a multi-value function call.
@@ -285,7 +285,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 							Value:  singleValue(right.values),
 						})
 					} else {
-						l.instructions = append(l.instructions, &ir.Assigment{
+						l.instructions = append(l.instructions, &ir.Assignment{
 							Result:   ss.Name,
 							Type:     ss.Type.String(),
 							Operator: operator,
@@ -320,7 +320,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 					Value:  singleValue(result.values),
 				})
 			} else {
-				l.instructions = append(l.instructions, &ir.Assigment{
+				l.instructions = append(l.instructions, &ir.Assignment{
 					Result:   t,
 					Type:     stmt.Symbol[k].Type.String(),
 					Operator: operator,
@@ -352,7 +352,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 						Value:  snapshots[k],
 					})
 				} else {
-					l.instructions = append(l.instructions, &ir.Assigment{
+					l.instructions = append(l.instructions, &ir.Assignment{
 						Result:   ss.Name,
 						Type:     snapshotsType[k],
 						Operator: operator,
@@ -915,7 +915,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 		cond := l.lowerExpr(stmt.X)
 		condx := fmt.Sprintf("t%d", l.tIndex)
 		l.tIndex++
-		l.instructions = append(l.instructions, &ir.Assigment{
+		l.instructions = append(l.instructions, &ir.Assignment{
 			Result:   condx,
 			Type:     cond.exprType.String(),
 			Operator: "=",
@@ -1040,7 +1040,7 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 			if stmt.Key != nil {
 				key := l.lowerExpr(stmt.Key)
 				if !key.isBlank {
-					l.instructions = append(l.instructions, &ir.Assigment{
+					l.instructions = append(l.instructions, &ir.Assignment{
 						Result:   singleValue(key.values),
 						Type:     key.symbol.Type.String(),
 						Operator: "=",

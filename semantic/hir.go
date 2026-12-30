@@ -30,7 +30,7 @@ func (*StructExpr) exprNode()     {}
 func (*DeclStmt) stmtNode()        {}
 func (*ExprStmt) stmtNode()        {}
 func (*ReturnStmt) stmtNode()      {}
-func (*AssigmentStmt) stmtNode()   {}
+func (*AssignmentStmt) stmtNode()  {}
 func (*BlockStmt) stmtNode()       {}
 func (*IfStmt) stmtNode()          {}
 func (*SwitchStmt) stmtNode()      {}
