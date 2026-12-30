@@ -54,6 +54,28 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			}
 			// We only handle plain return for now
 
+		case *ir.Assigment:
+			switch t.Type {
+			case "string":
+				c.functions.Write(identation(IdentTab, ident))
+				fmt.Fprintf(c.functions, "%s %s %s;", t.Result, t.Operator, t.Value)
+				c.functions.Write(identation(IdentNewLine, ident+1))
+
+			default:
+				c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unsupported assignment type %q for %q", t.Type, t.Result)})
+			}
+
+		case *ir.Var:
+			switch t.Type {
+			case "string":
+				c.functions.Write(identation(IdentTab, ident))
+				fmt.Fprintf(c.functions, "ori_string %s = %s;", t.Result, t.Value)
+				c.functions.Write(identation(IdentNewLine, ident+1))
+
+			default:
+				c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unsupported var type %q for %q", t.Type, t.Result)})
+			}
+
 		default:
 			c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unsupported instruction %T", t)})
 		}

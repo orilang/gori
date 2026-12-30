@@ -165,6 +165,62 @@ int main(void) {
 
 `,
 			},
+			{
+				data: `package main
+
+func main() {
+  a := "Hello World"
+  b := a
+  a = "Hello Earth"
+
+  println(a)
+  println(b)
+}`,
+				expected: `#include <stdio.h>
+
+typedef struct {
+	const unsigned char *data;
+	size_t len;
+} ori_string;
+
+static void ori_println(ori_string s) {
+	fwrite(s.data, 1, s.len, stdout);
+	fputc('\n', stdout);
+}
+
+static void ori_main(void) {
+	static const unsigned char t0_data[] = "Hello World";
+
+	const ori_string t0 = {
+		.data = t0_data,
+		.len = sizeof(t0_data) - 1
+	};
+
+	ori_string a = t0;
+
+	ori_string b = a;
+
+	static const unsigned char t1_data[] = "Hello Earth";
+
+	const ori_string t1 = {
+		.data = t1_data,
+		.len = sizeof(t1_data) - 1
+	};
+
+	a = t1;
+
+	ori_println(a);
+	ori_println(b);
+	return;
+}
+
+int main(void) {
+	ori_main();
+	return 0;
+}
+
+`,
+			},
 		}
 
 		for i, tc := range tests {
@@ -238,5 +294,146 @@ int main(void) {
 			functions: &bytes.Buffer{},
 		}
 		c.instructions([]ir.Instruction{&ir.Dummy{}}, 1)
+	})
+
+	t.Run("x2", func(t *testing.T) {
+		tests := []struct {
+			data     string
+			expected string
+		}{
+			{
+				data: `package main
+
+func main() {
+  a := "Hello World"
+  b := a
+  a = "Hello Earth"
+
+  println(a)
+  println(b)
+}`,
+				expected: `#include <stdio.h>
+
+typedef struct {
+	const unsigned char *data;
+	size_t len;
+} ori_string;
+
+static void ori_println(ori_string s) {
+	fwrite(s.data, 1, s.len, stdout);
+	fputc('\n', stdout);
+}
+
+static void ori_main(void) {
+	static const unsigned char t0_data[] = "Hello World";
+
+	const ori_string t0 = {
+		.data = t0_data,
+		.len = sizeof(t0_data) - 1
+	};
+
+	ori_string a = t0;
+
+	ori_string b = a;
+
+	static const unsigned char t1_data[] = "Hello Earth";
+
+	const ori_string t1 = {
+		.data = t1_data,
+		.len = sizeof(t1_data) - 1
+	};
+
+	a = t1;
+
+	ori_println(a);
+	ori_println(b);
+	return;
+}
+
+int main(void) {
+	ori_main();
+	return 0;
+}
+
+`,
+			},
+			{
+				data: `package main
+
+func main() {
+  var a string = "Hello World"
+  b := a
+  a = "Hello Earth"
+
+  println(a)
+  println(b)
+}`,
+				expected: `#include <stdio.h>
+
+typedef struct {
+	const unsigned char *data;
+	size_t len;
+} ori_string;
+
+static void ori_println(ori_string s) {
+	fwrite(s.data, 1, s.len, stdout);
+	fputc('\n', stdout);
+}
+
+static void ori_main(void) {
+	static const unsigned char t0_data[] = "Hello World";
+
+	const ori_string t0 = {
+		.data = t0_data,
+		.len = sizeof(t0_data) - 1
+	};
+
+	ori_string a = t0;
+
+	ori_string b = a;
+
+	static const unsigned char t1_data[] = "Hello Earth";
+
+	const ori_string t1 = {
+		.data = t1_data,
+		.len = sizeof(t1_data) - 1
+	};
+
+	a = t1;
+
+	ori_println(a);
+	ori_println(b);
+	return;
+}
+
+int main(void) {
+	ori_main();
+	return 0;
+}
+
+`,
+			},
+		}
+
+		for i, tc := range tests {
+			lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+			require.NoError(t, err)
+			parser := parser.New(lex.FetchTokensFromString(tc.data))
+			pr := parser.ParseFile()
+			require.Equal(t, 0, len(parser.Errors))
+			check := semantic.NewChecker()
+
+			spr, diagnostics := check.Check(pr)
+			require.Equal(t, false, diagnostics.HasErrors())
+
+			l := lower.NewLower(false)
+			lir, ldiagnostics := l.Lower(spr)
+			require.Equal(t, false, ldiagnostics.HasErrors())
+
+			output, cgdiagnostics := Emit(lir)
+			require.Equal(t, false, cgdiagnostics.HasErrors())
+
+			assert.Equal(t, tc.expected, output, i)
+		}
 	})
 }
