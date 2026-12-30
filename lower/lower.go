@@ -278,12 +278,20 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 					})
 
 				default:
-					l.instructions = append(l.instructions, &ir.Assigment{
-						Result:   ss.Name,
-						Type:     ss.Type.String(),
-						Operator: operator,
-						Value:    singleValue(right.values),
-					})
+					if stmt.Operator == token.Define {
+						l.instructions = append(l.instructions, &ir.Var{
+							Result: ss.Name,
+							Type:   ss.Type.String(),
+							Value:  singleValue(right.values),
+						})
+					} else {
+						l.instructions = append(l.instructions, &ir.Assigment{
+							Result:   ss.Name,
+							Type:     ss.Type.String(),
+							Operator: operator,
+							Value:    singleValue(right.values),
+						})
+					}
 				}
 
 				data.values = append(data.values, ir.Value(ss.Name))
@@ -305,12 +313,20 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 			t := fmt.Sprintf("t%d", l.tIndex)
 			l.tIndex++
 
-			l.instructions = append(l.instructions, &ir.Assigment{
-				Result:   t,
-				Type:     stmt.Symbol[k].Type.String(),
-				Operator: operator,
-				Value:    singleValue(result.values),
-			})
+			if stmt.Operator == token.Define {
+				l.instructions = append(l.instructions, &ir.Var{
+					Result: t,
+					Type:   stmt.Symbol[k].Type.String(),
+					Value:  singleValue(result.values),
+				})
+			} else {
+				l.instructions = append(l.instructions, &ir.Assigment{
+					Result:   t,
+					Type:     stmt.Symbol[k].Type.String(),
+					Operator: operator,
+					Value:    singleValue(result.values),
+				})
+			}
 
 			snapshots[k] = t
 			snapshotsType[k] = stmt.Symbol[k].Type.String()
@@ -329,12 +345,20 @@ func (l *Lower) lowerStmt(t semantic.Stmt, config inputConfig) (data infos) {
 					Value:    snapshots[k],
 				})
 			} else {
-				l.instructions = append(l.instructions, &ir.Assigment{
-					Result:   ss.Name,
-					Type:     snapshotsType[k],
-					Operator: operator,
-					Value:    snapshots[k],
-				})
+				if stmt.Operator == token.Define {
+					l.instructions = append(l.instructions, &ir.Var{
+						Result: ss.Name,
+						Type:   snapshotsType[k],
+						Value:  snapshots[k],
+					})
+				} else {
+					l.instructions = append(l.instructions, &ir.Assigment{
+						Result:   ss.Name,
+						Type:     snapshotsType[k],
+						Operator: operator,
+						Value:    snapshots[k],
+					})
+				}
 			}
 
 			data.values = append(data.values, ir.Value(ss.Name))
