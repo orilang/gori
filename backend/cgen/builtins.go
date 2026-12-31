@@ -48,10 +48,7 @@ func (c *cgen) type_ori_string_init(s string, ident int) {
 func (c *cgen) ori_println() {
 	if !c.funcSeen["ori_println"] {
 		c.funcSeen["ori_println"] = true
-
-		if !c.cHeaderSeen["stdio"] {
-			c.cHeaderSeen["stdio"] = true
-		}
+		c.cHeaderSeen["stdio"] = true
 
 		c.type_ori_string(1)
 		c.builtins.WriteString("static void ori_println(ori_string s) {")

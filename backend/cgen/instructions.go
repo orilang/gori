@@ -24,6 +24,13 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 				}
 				c.functions.Write(identation(IdentNewLine, ident))
 
+			case "bool":
+				if t.IsNamedDecl {
+					c.functions.Write(identation(IdentTab, ident))
+					fmt.Fprintf(c.functions, "const bool %s = %s;", t.Result, t.Value)
+					c.functions.Write(identation(IdentNewLine, ident))
+				}
+
 			default:
 				c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unsupported const type %q for %q", t.Type, t.Result)})
 			}
@@ -57,7 +64,7 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 
 		case *ir.Assignment:
 			switch t.Type {
-			case "string":
+			case "string", "bool":
 				c.functions.Write(identation(IdentTab, ident))
 				fmt.Fprintf(c.functions, "%s %s %s;", t.Result, t.Operator, t.Value)
 				c.functions.Write(identation(IdentNewLine, ident+1))
@@ -71,6 +78,13 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			case "string":
 				c.functions.Write(identation(IdentTab, ident))
 				fmt.Fprintf(c.functions, "ori_string %s = %s;", t.Result, t.Value)
+				c.functions.Write(identation(IdentNewLine, ident+1))
+
+			case "bool":
+				c.cHeaderSeen["stdbool"] = true
+
+				c.functions.Write(identation(IdentTab, ident))
+				fmt.Fprintf(c.functions, "bool %s = %s;", t.Result, t.Value)
 				c.functions.Write(identation(IdentNewLine, ident+1))
 
 			default:

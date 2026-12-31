@@ -440,4 +440,65 @@ int main(void) {
 			assert.Equal(t, tc.expected, output, i)
 		}
 	})
+
+	t.Run("x3", func(t *testing.T) {
+		tests := []struct {
+			data     string
+			expected string
+		}{
+			{
+				data: `package main
+
+func main() {
+  a := true
+  b := a
+  a = false
+  b = true
+	const c bool = true
+}`,
+				expected: `#include <stdbool.h>
+
+static void ori_main(void) {
+	bool a = true;
+
+	bool b = a;
+
+	a = false;
+
+	b = true;
+
+	const bool c = true;
+	return;
+}
+
+int main(void) {
+	ori_main();
+	return 0;
+}
+
+`,
+			},
+		}
+
+		for i, tc := range tests {
+			lex, err := lexer.NewLexer(lexer.Config{StringOnly: true})
+			require.NoError(t, err)
+			parser := parser.New(lex.FetchTokensFromString(tc.data))
+			pr := parser.ParseFile()
+			require.Equal(t, 0, len(parser.Errors))
+			check := semantic.NewChecker()
+
+			spr, diagnostics := check.Check(pr)
+			require.Equal(t, false, diagnostics.HasErrors())
+
+			l := lower.NewLower(false)
+			lir, ldiagnostics := l.Lower(spr)
+			require.Equal(t, false, ldiagnostics.HasErrors())
+
+			output, cgdiagnostics := Emit(lir)
+			require.Equal(t, false, cgdiagnostics.HasErrors())
+
+			assert.Equal(t, tc.expected, output, i)
+		}
+	})
 }
