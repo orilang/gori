@@ -97,6 +97,54 @@ func main() {
 		require.Equal(t, 2, len(c.errors))
 	})
 
+	t.Run("dummy_build_exec_error", func(t *testing.T) {
+		c := &compiler{
+			buildDir:  ".build",
+			writeFile: os.WriteFile,
+		}
+
+		filename := "dummy_build_exec_error.ori"
+		cfilename := "dummy_build_exec_error.c"
+		defer func() {
+			_ = os.Remove(filepath.Join(".build", filename))
+			_ = os.Remove(filepath.Join(".build", cfilename))
+		}()
+
+		data := `#include <stdio.h>
+
+typedef struct {
+	const unsigned char *data;
+	size_t len;
+} ori_string;
+
+static void ori_println(ori_string s) {
+	fwrite(s.data, 1, s.len, stdout);
+	fputc('\n', stdout);
+}
+
+static void ori_main(void) {
+	static const unsigned char t0_data[] = "Hello World";
+
+	static const unsigned char s_data[] = t0;
+
+	const ori_string s = {
+		.data = s_data,
+		.len = sizeof(s_data) - 1
+	};
+
+	ori_println(s);
+	ori_println(s);
+	return;
+}
+
+int main(void) {
+	ori_main();
+	return 0;
+}`
+		c.build(filename, data)
+		require.Equal(t, 1, len(c.errors))
+	})
+
 	t.Run("x2", func(t *testing.T) {
 		tests := []struct {
 			data string

@@ -50,9 +50,9 @@ func (c *compiler) build(filename, codegen string) Diagnostics {
 		"-Werror",          // Turn warnings into errors
 		"-pedantic-errors", // Error on language extensions
 		"-O0",              // Normal build
-		"-o",
-		outputFile, // output file
-		cfile,      // source file
+		"-o",               // Output file
+		outputFile,         // output file
+		cfile,              // source file
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
