@@ -478,6 +478,41 @@ int main(void) {
 
 `,
 			},
+			{
+				data: `package main
+
+func main() {
+  var a int = int(8)
+  a = int(10)
+
+  const b int32 = int32(32)
+
+  var c int64 = int64(64)
+  c += int64(128)
+}`,
+				expected: `#include <stdint.h>
+
+static void ori_main(void) {
+	int t0 = 8;
+	int a = t0;
+	int t1 = 10;
+	a = t1;
+	int32_t t2 = 32;
+	const int32_t b = t2;
+	int64_t t3 = 64;
+	int64_t c = t3;
+	int64_t t4 = 128;
+	c += t4;
+	return;
+}
+
+int main(void) {
+	ori_main();
+	return 0;
+}
+
+`,
+			},
 		}
 
 		for i, tc := range tests {
