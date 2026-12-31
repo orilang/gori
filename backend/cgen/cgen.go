@@ -50,7 +50,7 @@ func (d Diagnostics) HasErrors() bool {
 func (c *cgen) genHeader() {
 	for _, h := range slices.Sorted(maps.Keys(c.cHeaderSeen)) {
 		switch h {
-		case "stdio", "stdbool":
+		case "stdio", "stdbool", "stdint":
 			fmt.Fprintf(c.headers, "#include <%s.h>", h)
 			c.headers.Write(identation(IdentNewLine, 1))
 
