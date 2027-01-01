@@ -513,6 +513,41 @@ int main(void) {
 
 `,
 			},
+			{
+				data: `package main
+
+func main() {
+  var a uint = uint(8)
+  a = uint(10)
+
+  const b uint32 = uint32(32)
+
+  var c uint64 = uint64(64)
+  c += uint64(128)
+}`,
+				expected: `#include <stdint.h>
+
+static void ori_main(void) {
+	unsigned int t0 = 8;
+	unsigned int a = t0;
+	unsigned int t1 = 10;
+	a = t1;
+	uint32_t t2 = 32;
+	const uint32_t b = t2;
+	uint64_t t3 = 64;
+	uint64_t c = t3;
+	uint64_t t4 = 128;
+	c += t4;
+	return;
+}
+
+int main(void) {
+	ori_main();
+	return 0;
+}
+
+`,
+			},
 		}
 
 		for i, tc := range tests {

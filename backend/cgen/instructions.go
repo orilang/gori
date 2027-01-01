@@ -27,12 +27,16 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			case "bool":
-				c.cHeaderSeen["stdbool"] = true
 				c.functions.Write(identation(IdentTab, ident))
 				c.genCTypes(c.functions, true, true, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			case "int", "int8", "int16", "int32", "int64":
+				c.functions.Write(identation(IdentTab, ident))
+				c.genCTypes(c.functions, true, true, t.Result, t.Type, "=", t.Value)
+				c.functions.Write(identation(IdentNewLine, ident))
+
+			case "uint", "uint8", "uint16", "uint32", "uint64":
 				c.functions.Write(identation(IdentTab, ident))
 				c.genCTypes(c.functions, true, true, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
@@ -81,6 +85,11 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 				c.genCTypes(c.functions, false, false, t.Result, t.Type, t.Operator, t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
+			case "uint", "uint8", "uint16", "uint32", "uint64":
+				c.functions.Write(identation(IdentTab, ident))
+				c.genCTypes(c.functions, false, false, t.Result, t.Type, t.Operator, t.Value)
+				c.functions.Write(identation(IdentNewLine, ident))
+
 			default:
 				c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unsupported assignment type %q for %q", t.Type, t.Result)})
 			}
@@ -98,6 +107,11 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 				c.functions.Write(identation(IdentNewLine, ident+1))
 
 			case "int", "int8", "int16", "int32", "int64":
+				c.functions.Write(identation(IdentTab, ident))
+				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
+				c.functions.Write(identation(IdentNewLine, ident))
+
+			case "uint", "uint8", "uint16", "uint32", "uint64":
 				c.functions.Write(identation(IdentTab, ident))
 				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
@@ -123,6 +137,11 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
+			case "uint", "uint8", "uint16", "uint32", "uint64":
+				c.functions.Write(identation(IdentTab, ident))
+				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
+				c.functions.Write(identation(IdentNewLine, ident))
+
 			default:
 				c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unsupported conversion type %q for %q", t.Type, t.Result)})
 			}
@@ -140,11 +159,8 @@ func (c *cgen) genCTypes(buf *bytes.Buffer, isConst, isTyped bool, result, sourc
 
 	switch sourceType {
 	case "ori_string", "string":
-		data = fmt.Sprintf("%s %s %s;", result, operator, value)
-
 	case "bool":
 		c.cHeaderSeen["stdbool"] = true
-		data = fmt.Sprintf("%s %s %s;", result, operator, value)
 
 	case "int", "int8", "int16", "int32", "int64":
 		c.cHeaderSeen["stdint"] = true
@@ -154,8 +170,19 @@ func (c *cgen) genCTypes(buf *bytes.Buffer, isConst, isTyped bool, result, sourc
 			typ = sourceType
 		}
 
-		data = fmt.Sprintf("%s %s %s;", result, operator, value)
+	case "uint", "uint8", "uint16", "uint32", "uint64":
+		c.cHeaderSeen["stdint"] = true
+
+		typ = sourceType + "_t"
+		if sourceType == "uint" {
+			typ = "unsigned int"
+		}
+
+	default:
+		c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unsupported type %q", sourceType)})
 	}
+
+	data = fmt.Sprintf("%s %s %s;", result, operator, value)
 
 	if isTyped {
 		data = fmt.Sprintf("%s %s", typ, data)
