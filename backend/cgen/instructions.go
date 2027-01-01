@@ -1,6 +1,7 @@
 package cgen
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 
@@ -17,7 +18,7 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			case "string":
 				c.functions.Write(identation(IdentTab, ident))
 				if t.IsNamedDecl {
-					fmt.Fprintf(c.functions, "const ori_string %s = %s;", t.Result, t.Value)
+					c.genCTypes(c.functions, true, true, t.Result, "ori_string", "=", t.Value)
 				} else {
 					fmt.Fprintf(c.functions, "static const unsigned char %s_data[] = %s;", t.Result, t.Value)
 					c.functions.Write(identation(IdentNewLine, ident+1))
@@ -28,19 +29,12 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			case "bool":
 				c.cHeaderSeen["stdbool"] = true
 				c.functions.Write(identation(IdentTab, ident))
-				fmt.Fprintf(c.functions, "const bool %s = %s;", t.Result, t.Value)
+				c.genCTypes(c.functions, true, true, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			case "int", "int8", "int16", "int32", "int64":
-				c.cHeaderSeen["stdint"] = true
-
-				typ := t.Type + "_t"
-				if t.Type == "int" {
-					typ = t.Type
-				}
-
 				c.functions.Write(identation(IdentTab, ident))
-				fmt.Fprintf(c.functions, "const %s %s = %s;", typ, t.Result, t.Value)
+				c.genCTypes(c.functions, true, true, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			default:
@@ -79,14 +73,12 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			switch t.Type {
 			case "string", "bool":
 				c.functions.Write(identation(IdentTab, ident))
-				fmt.Fprintf(c.functions, "%s %s %s;", t.Result, t.Operator, t.Value)
+				c.genCTypes(c.functions, false, false, t.Result, t.Type, t.Operator, t.Value)
 				c.functions.Write(identation(IdentNewLine, ident+1))
 
 			case "int", "int8", "int16", "int32", "int64":
-				c.cHeaderSeen["stdint"] = true
-
 				c.functions.Write(identation(IdentTab, ident))
-				fmt.Fprintf(c.functions, "%s %s %s;", t.Result, t.Operator, t.Value)
+				c.genCTypes(c.functions, false, false, t.Result, t.Type, t.Operator, t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			default:
@@ -97,26 +89,17 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			switch t.Type {
 			case "string":
 				c.functions.Write(identation(IdentTab, ident))
-				fmt.Fprintf(c.functions, "ori_string %s = %s;", t.Result, t.Value)
+				c.genCTypes(c.functions, false, true, t.Result, "ori_string", "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident+1))
 
 			case "bool":
-				c.cHeaderSeen["stdbool"] = true
-
 				c.functions.Write(identation(IdentTab, ident))
-				fmt.Fprintf(c.functions, "bool %s = %s;", t.Result, t.Value)
+				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident+1))
 
 			case "int", "int8", "int16", "int32", "int64":
-				c.cHeaderSeen["stdint"] = true
-
-				typ := t.Type + "_t"
-				if t.Type == "int" {
-					typ = t.Type
-				}
-
 				c.functions.Write(identation(IdentTab, ident))
-				fmt.Fprintf(c.functions, "%s %s = %s;", typ, t.Result, t.Value)
+				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			default:
@@ -127,26 +110,17 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			switch t.Type {
 			case "string":
 				c.functions.Write(identation(IdentTab, ident))
-				fmt.Fprintf(c.functions, "ori_string %s = %s;", t.Result, t.Value)
+				c.genCTypes(c.functions, false, true, t.Result, "ori_string", "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident+1))
 
 			case "bool":
-				c.cHeaderSeen["stdbool"] = true
-
 				c.functions.Write(identation(IdentTab, ident))
-				fmt.Fprintf(c.functions, "bool %s = %s;", t.Result, t.Value)
+				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident+1))
 
 			case "int", "int8", "int16", "int32", "int64":
-				c.cHeaderSeen["stdint"] = true
-
-				typ := t.Type + "_t"
-				if t.Type == "int" {
-					typ = t.Type
-				}
-
 				c.functions.Write(identation(IdentTab, ident))
-				fmt.Fprintf(c.functions, "%s %s = %s;", typ, t.Result, t.Value)
+				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			default:
@@ -157,4 +131,40 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			c.errors = append(c.errors, Diagnostic{Err: fmt.Errorf("unsupported instruction %T", t)})
 		}
 	}
+}
+
+// genCTypes builds C types
+func (c *cgen) genCTypes(buf *bytes.Buffer, isConst, isTyped bool, result, sourceType, operator, value string) {
+	var data string
+	typ := sourceType
+
+	switch sourceType {
+	case "ori_string", "string":
+		data = fmt.Sprintf("%s %s %s;", result, operator, value)
+
+	case "bool":
+		c.cHeaderSeen["stdbool"] = true
+		data = fmt.Sprintf("%s %s %s;", result, operator, value)
+
+	case "int", "int8", "int16", "int32", "int64":
+		c.cHeaderSeen["stdint"] = true
+
+		typ = sourceType + "_t"
+		if sourceType == "int" {
+			typ = sourceType
+		}
+
+		data = fmt.Sprintf("%s %s %s;", result, operator, value)
+	}
+
+	if isTyped {
+		data = fmt.Sprintf("%s %s", typ, data)
+	}
+
+	if isConst {
+		fmt.Fprintf(buf, "const %s", data)
+		return
+	}
+
+	fmt.Fprintf(buf, "%s", data)
 }
