@@ -18,7 +18,7 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			case "string":
 				c.functions.Write(identation(IdentTab, ident))
 				if t.IsNamedDecl {
-					c.genCTypes(c.functions, true, true, t.Result, "ori_string", "=", t.Value)
+					c.genCTypes(c.functions, true, true, false, t.Result, "ori_string", "=", t.Value)
 				} else {
 					fmt.Fprintf(c.functions, "static const unsigned char %s_data[] = %s;", t.Result, t.Value)
 					c.functions.Write(identation(IdentNewLine, ident+1))
@@ -28,17 +28,17 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 
 			case "bool":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, true, true, t.Result, t.Type, "=", t.Value)
+				c.genCTypes(c.functions, true, true, false, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			case "int", "int8", "int16", "int32", "int64":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, true, true, t.Result, t.Type, "=", t.Value)
+				c.genCTypes(c.functions, true, true, t.IsNamedDecl, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			case "uint", "uint8", "uint16", "uint32", "uint64":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, true, true, t.Result, t.Type, "=", t.Value)
+				c.genCTypes(c.functions, true, true, t.IsNamedDecl, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			default:
@@ -77,17 +77,17 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			switch t.Type {
 			case "string", "bool":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, false, false, t.Result, t.Type, t.Operator, t.Value)
+				c.genCTypes(c.functions, false, false, false, t.Result, t.Type, t.Operator, t.Value)
 				c.functions.Write(identation(IdentNewLine, ident+1))
 
 			case "int", "int8", "int16", "int32", "int64":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, false, false, t.Result, t.Type, t.Operator, t.Value)
+				c.genCTypes(c.functions, false, false, true, t.Result, t.Type, t.Operator, t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			case "uint", "uint8", "uint16", "uint32", "uint64":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, false, false, t.Result, t.Type, t.Operator, t.Value)
+				c.genCTypes(c.functions, false, false, true, t.Result, t.Type, t.Operator, t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			default:
@@ -98,22 +98,22 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			switch t.Type {
 			case "string":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, false, true, t.Result, "ori_string", "=", t.Value)
+				c.genCTypes(c.functions, false, true, false, t.Result, "ori_string", "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident+1))
 
 			case "bool":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
+				c.genCTypes(c.functions, false, true, false, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident+1))
 
 			case "int", "int8", "int16", "int32", "int64":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
+				c.genCTypes(c.functions, false, true, true, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			case "uint", "uint8", "uint16", "uint32", "uint64":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
+				c.genCTypes(c.functions, false, true, true, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			default:
@@ -124,22 +124,22 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 			switch t.Type {
 			case "string":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, false, true, t.Result, "ori_string", "=", t.Value)
+				c.genCTypes(c.functions, false, true, false, t.Result, "ori_string", "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident+1))
 
 			case "bool":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
+				c.genCTypes(c.functions, false, true, false, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident+1))
 
 			case "int", "int8", "int16", "int32", "int64":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
+				c.genCTypes(c.functions, false, true, false, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			case "uint", "uint8", "uint16", "uint32", "uint64":
 				c.functions.Write(identation(IdentTab, ident))
-				c.genCTypes(c.functions, false, true, t.Result, t.Type, "=", t.Value)
+				c.genCTypes(c.functions, false, true, false, t.Result, t.Type, "=", t.Value)
 				c.functions.Write(identation(IdentNewLine, ident))
 
 			default:
@@ -152,9 +152,14 @@ func (c *cgen) instructions(instructions []ir.Instruction, ident int) {
 	}
 }
 
-// genCTypes builds C types
-func (c *cgen) genCTypes(buf *bytes.Buffer, isConst, isTyped bool, result, sourceType, operator, value string) {
-	var data string
+// genCTypes builds C types.
+// isNamedDecl must be used only for int64 and uint64 for C casting
+func (c *cgen) genCTypes(buf *bytes.Buffer, isConst, isTyped, isNamedDecl bool, result, sourceType, operator, value string) {
+	var (
+		data     string
+		isInt64  bool
+		isUint64 bool
+	)
 	typ := sourceType
 
 	switch sourceType {
@@ -165,6 +170,11 @@ func (c *cgen) genCTypes(buf *bytes.Buffer, isConst, isTyped bool, result, sourc
 	case "int", "int8", "int16", "int32", "int64":
 		c.cHeaderSeen["stdint"] = true
 
+		isInt64 = sourceType == "int64"
+		if isInt64 && !isNamedDecl {
+			value = fmt.Sprintf("INT64_C(%s)", value)
+		}
+
 		typ = sourceType + "_t"
 		if sourceType == "int" {
 			typ = sourceType
@@ -172,6 +182,11 @@ func (c *cgen) genCTypes(buf *bytes.Buffer, isConst, isTyped bool, result, sourc
 
 	case "uint", "uint8", "uint16", "uint32", "uint64":
 		c.cHeaderSeen["stdint"] = true
+
+		isUint64 = sourceType == "uint64"
+		if isUint64 && !isNamedDecl {
+			value = fmt.Sprintf("UINT64_C(%s)", value)
+		}
 
 		typ = sourceType + "_t"
 		if sourceType == "uint" {

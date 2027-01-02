@@ -499,9 +499,9 @@ static void ori_main(void) {
 	a = t1;
 	int32_t t2 = 32;
 	const int32_t b = t2;
-	int64_t t3 = 64;
+	int64_t t3 = INT64_C(64);
 	int64_t c = t3;
-	int64_t t4 = 128;
+	int64_t t4 = INT64_C(128);
 	c += t4;
 	return;
 }
@@ -534,10 +534,42 @@ static void ori_main(void) {
 	a = t1;
 	uint32_t t2 = 32;
 	const uint32_t b = t2;
-	uint64_t t3 = 64;
+	uint64_t t3 = UINT64_C(64);
 	uint64_t c = t3;
-	uint64_t t4 = 128;
+	uint64_t t4 = UINT64_C(128);
 	c += t4;
+	return;
+}
+
+int main(void) {
+	ori_main();
+	return 0;
+}
+
+`,
+			},
+			{
+				data: `package main
+
+func main() {
+  const a uint64 = uint64(32)
+
+  var b uint64 = uint64(64)
+  b += uint64(128)
+
+  var c uint64 = uint64(18446744073709551615)
+}`,
+				expected: `#include <stdint.h>
+
+static void ori_main(void) {
+	uint64_t t0 = UINT64_C(32);
+	const uint64_t a = t0;
+	uint64_t t1 = UINT64_C(64);
+	uint64_t b = t1;
+	uint64_t t2 = UINT64_C(128);
+	b += t2;
+	uint64_t t3 = UINT64_C(18446744073709551615);
+	uint64_t c = t3;
 	return;
 }
 
