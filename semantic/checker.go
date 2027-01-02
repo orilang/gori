@@ -82,10 +82,12 @@ func NewChecker() *Checker {
 	universe.Declare(&Symbol{Name: "bool", Kind: SymType, Type: TBool})
 	universe.Declare(&Symbol{Name: "int", Kind: SymType, Type: TInt})
 	universe.Declare(&Symbol{Name: "int8", Kind: SymType, Type: TInt8})
+	universe.Declare(&Symbol{Name: "int16", Kind: SymType, Type: TInt16})
 	universe.Declare(&Symbol{Name: "int32", Kind: SymType, Type: TInt32})
 	universe.Declare(&Symbol{Name: "int64", Kind: SymType, Type: TInt64})
 	universe.Declare(&Symbol{Name: "uint", Kind: SymType, Type: TUInt})
 	universe.Declare(&Symbol{Name: "uint8", Kind: SymType, Type: TUInt8})
+	universe.Declare(&Symbol{Name: "uint16", Kind: SymType, Type: TUInt16})
 	universe.Declare(&Symbol{Name: "uint32", Kind: SymType, Type: TUInt32})
 	universe.Declare(&Symbol{Name: "uint64", Kind: SymType, Type: TUInt64})
 	universe.Declare(&Symbol{Name: "float", Kind: SymType, Type: TFloat})
@@ -522,6 +524,8 @@ func (c *Checker) resolveNamedType(t *ast.NamedType) Type {
 		return TInt
 	case token.KWInt8:
 		return TInt8
+	case token.KWInt16:
+		return TInt16
 	case token.KWInt32:
 		return TInt32
 	case token.KWInt64:
@@ -530,6 +534,8 @@ func (c *Checker) resolveNamedType(t *ast.NamedType) Type {
 		return TUInt
 	case token.KWUint8:
 		return TUInt8
+	case token.KWUint16:
+		return TUInt16
 	case token.KWUint32:
 		return TUInt32
 	case token.KWUint64:
@@ -3084,7 +3090,7 @@ func rangeVars(t Type) (Type, Type, bool) {
 		return x.Key, x.Value, true
 	case *BuiltinType:
 		switch x {
-		case TInt, TInt8, TInt32, TInt64, TUInt, TUInt8, TUInt32, TUInt64:
+		case TInt, TInt8, TInt16, TInt32, TInt64, TUInt, TUInt8, TUInt16, TUInt32, TUInt64:
 			return t, t, true
 		default:
 			return nil, nil, false

@@ -22,10 +22,12 @@ const (
 	KWVar
 	KWInt
 	KWInt8
+	KWInt16
 	KWInt32
 	KWInt64
 	KWUint
 	KWUint8
+	KWUint16
 	KWUint32
 	KWUint64
 	KWFloat

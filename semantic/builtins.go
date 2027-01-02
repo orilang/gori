@@ -7,10 +7,12 @@ var (
 	TBool    = &BuiltinType{Kind: Bool}
 	TInt     = &BuiltinType{Kind: Int}
 	TInt8    = &BuiltinType{Kind: Int8}
+	TInt16   = &BuiltinType{Kind: Int16}
 	TInt32   = &BuiltinType{Kind: Int32}
 	TInt64   = &BuiltinType{Kind: Int64}
 	TUInt    = &BuiltinType{Kind: UInt}
 	TUInt8   = &BuiltinType{Kind: UInt8}
+	TUInt16  = &BuiltinType{Kind: UInt16}
 	TUInt32  = &BuiltinType{Kind: UInt32}
 	TUInt64  = &BuiltinType{Kind: UInt64}
 	TFloat   = &BuiltinType{Kind: Float}
@@ -34,6 +36,8 @@ func (t *BuiltinType) String() string {
 		return "int"
 	case TInt8:
 		return "int8"
+	case TInt16:
+		return "int16"
 	case TInt32:
 		return "int32"
 	case TInt64:
@@ -42,6 +46,8 @@ func (t *BuiltinType) String() string {
 		return "uint"
 	case TUInt8:
 		return "uint8"
+	case TUInt16:
+		return "uint16"
 	case TUInt32:
 		return "uint32"
 	case TUInt64:

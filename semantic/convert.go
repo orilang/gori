@@ -105,7 +105,7 @@ func IsNumeric(t Type) bool {
 	switch t1 := t.(type) {
 	case *BuiltinType:
 		switch t1 {
-		case TInt, TInt8, TInt32, TInt64, TUInt, TUInt8, TUInt32, TUInt64, TFloat, TFloat32, TFloat64:
+		case TInt, TInt8, TInt16, TInt32, TInt64, TUInt, TUInt8, TUInt16, TUInt32, TUInt64, TFloat, TFloat32, TFloat64:
 			return true
 		}
 
@@ -120,7 +120,7 @@ func IsInteger(t Type) bool {
 	switch t1 := t.(type) {
 	case *BuiltinType:
 		switch t1 {
-		case TInt, TInt8, TInt32, TInt64, TUInt, TUInt8, TUInt32, TUInt64:
+		case TInt, TInt8, TInt16, TInt32, TInt64, TUInt, TUInt8, TUInt16, TUInt32, TUInt64:
 			return true
 		}
 
